@@ -552,6 +552,14 @@ export class PluginLoader {
   async upgrade(id: string, manifest: PluginManifest): Promise<PluginRecord> {
     const rec = this.require(id);
     if (manifest.id !== id) throw new Error(`upgrade manifest id mismatch: ${manifest.id} != ${id}`);
+    // 防御性校验：upgrade 入口来自 HTTP/registry，不能假定调用方已校验。
+    const errors = validatePluginManifest(manifest);
+    if (errors.length > 0) {
+      throw new Error(
+        `plugin "${manifest.id}": manifest validation failed:\n` +
+          errors.map((e) => `  - ${e.field}: ${e.message}`).join('\n')
+      );
+    }
     this.resolveDependencies(manifest);
     const wasEnabled = rec.state === 'enabled';
     if (wasEnabled) await this.disable(id);

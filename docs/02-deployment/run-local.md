@@ -194,10 +194,12 @@ curl -s http://localhost:4173/api/plugins/customer-service/handoffs
 curl -X DELETE http://localhost:4173/api/plugins/customer-service/enable
 curl -X POST   http://localhost:4173/api/plugins/customer-service/enable
 
-# 升级（body 含完整 manifest 或配合 PLUGIN_REGISTRY_URL + version）
+# 升级（body 含完整 manifest + 签名，或配合 PLUGIN_REGISTRY_URL + version）
+# 需先配置 PLUGIN_MANIFEST_SECRET（签名算法见 core/plugin/signature.ts）；
+# 未验签的升级默认拒绝，受控环境才可显式 PLUGIN_ALLOW_UNSIGNED_UPGRADE=on。
 curl -X POST http://localhost:4173/api/plugins/customer-service/upgrade \
   -H 'content-type: application/json' \
-  -d '{"manifest":{...}}'
+  -d '{"manifest":{...},"signature":"<hex>"}'
 ```
 
 > 这些操作只改进程内存里的插件注册表，不影响 `/api/state` 健康检查，也不重启进程。

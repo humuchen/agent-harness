@@ -16,35 +16,40 @@ function domainMatches(host: string, entry: string): boolean {
   return h === e || h.endsWith(`.${e}`);
 }
 
-/** 判断 host 是否属于本地/私有网络地址（127.x.x.x、localhost、192.168.x.x、10.x.x.x、172.16-31.x.x）。 */
+/**
+ * 判断 host 是否属于本地/私有网络地址（127.x.x.x、localhost、192.168.x.x、10.x.x.x、172.16-31.x.x）。
+ * 入参可能带 IPv6 方括号（URL.hostname 的形态），统一剥离后交给 isPrivateIp 做完整判定。
+ */
 function isPrivateHost(host: string): boolean {
-  // 强制非空后转小写，避免 TypeScript 的 strict null checks 报错
-  const h = (host.split(':')[0] ?? '').toLowerCase();
-  return (
-    h === 'localhost' ||
-    h.startsWith('127.') ||
-    h.startsWith('192.168.') ||
-    h.startsWith('10.') ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(h) ||
-    h.startsWith('[::1]') ||
-    h === '::1'
-  );
+  const h = host.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (!h) return false;
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local')) return true;
+  return isPrivateIp(h);
 }
 
 /**
  * 判断单个 IP 字面量是否为私有/保留地址（SSRF 面覆盖）：
  * v4：0/8、10/8、100.64/10（CGNAT）、127/8、169.254/16（链路本地/云元数据）、
- *     172.16/12、192.168/16；v6：::1、fc00::/7（ULA）、fe80::/10、IPv4-mapped。
+ *     172.16/12、192.168/16；v6：::1、::、fc00::/7（ULA）、fe80::/10、ff00::/8（组播）、
+ *     IPv4-mapped（含 `::ffff:7f00:1` 十六进制压缩形态）。
  */
 export function isPrivateIp(ip: string): boolean {
-  const s = ip.trim().toLowerCase();
+  const s = ip.trim().toLowerCase().replace(/^\[|\]$/g, '').replace(/%.*$/, '');
   if (s.includes(':')) {
-    // IPv6（含 mapped ::ffff:a.b.c.d）
-    const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(s);
-    if (mapped && mapped[1]) return isPrivateIp(mapped[1]);
-    if (s === '::1' || s === '::') return true;
-    if (s.startsWith('fe8') || s.startsWith('fe9') || s.startsWith('fea') || s.startsWith('feb')) return true; // fe80::/10
-    if (s.startsWith('fc') || s.startsWith('fd')) return true; // fc00::/7 ULA
+    const h = ipv6Hextets(s);
+    if (!h) return false;
+    // IPv4-mapped（::ffff:a.b.c.d / ::ffff:xxxx:xxxx）与 IPv4-compatible（::a.b.c.d）：
+    // 统一还原成 IPv4 再判定，避免 `::ffff:7f00:1` 这类十六进制写法绕过回环检测。
+    if (h[0] === 0 && h[1] === 0 && h[2] === 0 && h[3] === 0 && h[4] === 0 && (h[5] === 0xffff || h[5] === 0)) {
+      const v4 = [h[6]! >> 8, h[6]! & 0xff, h[7]! >> 8, h[7]! & 0xff].join('.');
+      return isPrivateIp(v4);
+    }
+    // ::1 / ::
+    if (h.every((n) => n === 0)) return true;
+    if (h.slice(0, 7).every((n) => n === 0) && h[7] === 1) return true;
+    if ((h[0]! & 0xfe00) === 0xfc00) return true; // fc00::/7 ULA
+    if ((h[0]! & 0xffc0) === 0xfe80) return true; // fe80::/10 链路本地
+    if ((h[0]! & 0xff00) === 0xff00) return true; // ff00::/8 组播
     return false;
   }
   const parts = s.split('.');
@@ -56,6 +61,35 @@ export function isPrivateIp(ip: string): boolean {
   if (a === 192 && b === 168) return true;
   if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
   return false;
+}
+
+/** 把 IPv6 地址展开为 8 个 16 位整数；支持 `::` 压缩与末尾 IPv4 写法。非法返回 null。 */
+function ipv6Hextets(input: string): number[] | null {
+  let s = input;
+  const v4 = /(\d{1,3}(?:\.\d{1,3}){3})$/.exec(s);
+  if (v4 && v4[1]) {
+    const p = v4[1].split('.').map(Number);
+    if (p.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+    s =
+      s.slice(0, -v4[1].length) +
+      ((p[0]! << 8) | p[1]!).toString(16) +
+      ':' +
+      ((p[2]! << 8) | p[3]!).toString(16);
+  }
+  const halves = s.split('::');
+  if (halves.length > 2) return null;
+  let parts: string[];
+  if (halves.length === 1) {
+    parts = (halves[0] ?? '').split(':');
+  } else {
+    const head = halves[0] ? halves[0].split(':') : [];
+    const tail = halves[1] ? halves[1].split(':') : [];
+    const missing = 8 - head.length - tail.length;
+    if (missing < 0) return null;
+    parts = [...head, ...Array(missing).fill('0'), ...tail];
+  }
+  if (parts.length !== 8 || parts.some((p) => !/^[0-9a-f]{1,4}$/.test(p))) return null;
+  return parts.map((p) => parseInt(p, 16));
 }
 
 /** 主机名 → 私网判定的 TTL 缓存（DNS 结果短暂缓存，避免每次出网都打解析器）。 */
@@ -72,11 +106,13 @@ const PRIVATE_RESOLVE_TTL_MS = 30_000;
  * 连接层拦截（undici dispatcher / 自定义 lookup），待依赖引入后接入。
  */
 export async function resolveHostIsPrivate(host: string): Promise<boolean> {
-  const h = (host.split(':')[0] ?? '').trim().toLowerCase();
+  const raw = host.trim().toLowerCase();
+  // URL.hostname 对 IPv6 返回 `[::1]`；直接 split(':') 会截成 '['，导致私网判定失效。
+  const h = raw.startsWith('[') && raw.endsWith(']') ? raw.slice(1, -1) : raw;
   if (!h) return false;
   // 字面量快路径
   if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local')) return true;
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h.includes(':')) return isPrivateIp(h.replace(/^\[|\]$/g, ''));
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h.includes(':')) return isPrivateIp(h);
   const cached = privateResolveCache.get(h);
   if (cached && Date.now() - cached.at < PRIVATE_RESOLVE_TTL_MS) return cached.result;
   // P1 资源修复：过期条目此前永不删除（TTL 只用于命中判断），面向公网抓取的

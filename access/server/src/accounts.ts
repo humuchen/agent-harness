@@ -594,8 +594,16 @@ function validUsername(u: string): boolean {
 // ─── 登录锁定（P1 安全加固：防在线撞库）─────────────────────────────────────
 // 连续失败 AUTH_LOCKOUT_THRESHOLD 次（默认 5）→ 锁定 AUTH_LOCKOUT_WINDOW_MS（默认 15 分钟）。
 // 阈值/窗口均可经环境变量调整；设 AUTH_LOCKOUT_THRESHOLD=0 关闭（不建议生产关闭）。
-const LOCKOUT_THRESHOLD = Number(process.env.AUTH_LOCKOUT_THRESHOLD ?? 5);
-const LOCKOUT_WINDOW_MS = Number(process.env.AUTH_LOCKOUT_WINDOW_MS) || 15 * 60_000;
+// 非法值（如 "abc" → NaN）回落到安全默认值，避免 `!(NaN > 0)` 静默关闭锁定。
+export function lockoutEnvInt(name: string, fallback: number, allowZero: boolean): number {
+  const raw = (process.env[name] ?? '').trim();
+  if (!raw) return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0 || (!allowZero && n === 0)) return fallback;
+  return n;
+}
+const LOCKOUT_THRESHOLD = lockoutEnvInt('AUTH_LOCKOUT_THRESHOLD', 5, true);
+const LOCKOUT_WINDOW_MS = lockoutEnvInt('AUTH_LOCKOUT_WINDOW_MS', 15 * 60_000, false);
 
 /** 查询账号是否处于锁定中。锁定时返回剩余秒数（供 428/401 提示语）。 */
 export async function isLoginLocked(

@@ -172,8 +172,9 @@ function validateClaims(
   audience?: string
 ): boolean {
   const now = Math.floor(Date.now() / 1000);
-  if (typeof payload.exp === 'number' && now >= payload.exp) return false;
-  if (typeof payload.nbf === 'number' && now < payload.nbf) return false;
+  // OIDC 必须校验 exp：此前缺省「无 exp 即永不过期」，被窃取的 JWT 可无限期重放。
+  if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || now >= payload.exp) return false;
+  if (typeof payload.nbf === 'number' && (!Number.isFinite(payload.nbf) || now < payload.nbf)) return false;
   if (issuer) {
     if (Array.isArray(payload.iss)) {
       if (!(payload.iss as unknown[]).includes(issuer)) return false;
@@ -369,10 +370,12 @@ export class OidcAuthorizer implements Authorizer {
 // 代理可信网关 IP 校验（fail-closed 的兜底手段）
 // ---------------------------------------------------------------------------
 
-/** 取请求源 IP：优先 X-Forwarded-For 首段（网关已追加），否则用 socket 直连地址。 */
+/** 取请求源 IP：只信任 TCP 连接的对端地址。
+ *  X-Forwarded-For 由客户端可控，若用于可信网段判定，任意客户端伪造
+ *  `X-Forwarded-For: 127.0.0.1` 即可绕过 PROXY_TRUSTED_PROXY_CIDRS 冒充任意身份。
+ *  受信网关场景下 socket 地址即为网关 IP（同机部署为 127.0.0.1），这正是应校验的对象。 */
 function proxyClientIp(req: IncomingMessage): string | undefined {
-  const fwd = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim();
-  return fwd || req.socket.remoteAddress;
+  return req.socket.remoteAddress;
 }
 
 /** 把 IPv4 地址转成 32 位无符号整数；非法格式返回 null。 */
@@ -431,15 +434,22 @@ export class ProxyAuthorizer implements Authorizer {
     const groupsHeader = (process.env.PROXY_GROUPS_HEADER || 'x-forwarded-groups').toLowerCase();
     const emailHeader = (process.env.PROXY_EMAIL_HEADER || 'x-forwarded-email').toLowerCase();
     const sigHeader = (process.env.PROXY_HMAC_HEADER || 'x-forwarded-signature').toLowerCase();
+    const tsHeader = (process.env.PROXY_HMAC_TS_HEADER || 'x-forwarded-timestamp').toLowerCase();
     const sep = process.env.PROXY_GROUPS_SEPARATOR || ',';
 
     const user = hdr(req, userHeader);
     if (!user) return (await this.fallback?.authenticate(req)) ?? null;
 
+    const groupsRaw = hdr(req, groupsHeader) || '';
+    const emailRaw = hdr(req, emailHeader) || '';
+
     // P0 代理认证提权修复（fail-closed）：代理头（X-Forwarded-*）可由客户端任意伪造，
     // 必须二选一才能信任，否则拒绝，杜绝「无认证即信任」的提权路径：
-    //   1) 配置了 PROXY_HMAC_SECRET → 校验 X-Forwarded-Signature（HMAC-SHA256 over 用户名）；
-    //   2) 配置了 PROXY_TRUSTED_PROXY_CIDRS → 请求源 IP 必须落在可信网关网段内。
+    //   1) 配置了 PROXY_HMAC_SECRET → 校验 X-Forwarded-Signature；
+    //      HMAC 必须覆盖「user + groups + email + ts」全部身份字段——只签 user 时，
+    //      攻击者可保留合法签名、篡改 X-Forwarded-Groups 把自己抬成 admin。
+    //      签名输入为 JSON.stringify([user, groupsRaw, emailRaw, tsRaw])，时间戳窗口默认 5 分钟。
+    //   2) 配置了 PROXY_TRUSTED_PROXY_CIDRS → 请求源 IP（仅 socket 对端）必须落在可信网关网段内。
     const secret = process.env.PROXY_HMAC_SECRET;
     const trustedCidrs = (process.env.PROXY_TRUSTED_PROXY_CIDRS || '')
       .split(',')
@@ -447,8 +457,13 @@ export class ProxyAuthorizer implements Authorizer {
       .filter(Boolean);
     if (secret) {
       const sig = hdr(req, sigHeader);
-      if (!sig) return null;
-      const expected = createHmac('sha256', secret).update(user).digest('hex');
+      const tsRaw = hdr(req, tsHeader);
+      if (!sig || !tsRaw) return null;
+      const ts = Number(tsRaw);
+      const maxSkewMs = Number(process.env.PROXY_HMAC_MAX_SKEW_MS) || 300_000;
+      if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > maxSkewMs) return null;
+      const canonical = JSON.stringify([user, groupsRaw, emailRaw, tsRaw]);
+      const expected = createHmac('sha256', secret).update(canonical).digest('hex');
       if (expected.length !== sig.length || !timingSafeEqual(Buffer.from(expected), Buffer.from(sig))) {
         return null;
       }
@@ -469,7 +484,6 @@ export class ProxyAuthorizer implements Authorizer {
       return null;
     }
 
-    const groupsRaw = hdr(req, groupsHeader);
     const groups = groupsRaw ? groupsRaw.split(sep).map((s) => s.trim()).filter(Boolean) : [];
     const role = mapGroupsToRole(groups, this.mapping);
     if (!role) return (await this.fallback?.authenticate(req)) ?? null;
@@ -478,7 +492,7 @@ export class ProxyAuthorizer implements Authorizer {
       token: fingerprint(user),
       sub: user,
       role,
-      email: hdr(req, emailHeader) || undefined,
+      email: emailRaw || undefined,
       groups,
     };
   }

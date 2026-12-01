@@ -8,12 +8,16 @@
  *   AH_BACKUP_KEEP_DAYS    保留天数（默认 30）
  */
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { recordError } from '@agent-harness/core';
 
-const BACKUP_SCRIPT = join(
+// dist/backup-scheduler.js 与 src/backup-scheduler.ts 均位于 access/server/<dir>/，
+// 仓库根 scripts/ 需上溯三级（access/server/dist → access/server → access → 根）。
+export const BACKUP_SCRIPT = join(
   dirname(fileURLToPath(import.meta.url)),
-  '..', '..', 'scripts', 'backup-db.cjs'
+  '..', '..', '..', 'scripts', 'backup-db.cjs'
 );
 const INTERVAL_MS = Number(process.env.AH_BACKUP_INTERVAL_MS) || 86_400_000; // 24h
 const BACKUP_DIR  = process.env.AH_BACKUP_DIR          || '/var/lib/agent-harness/backups';
@@ -42,6 +46,13 @@ function runOneBackup(): Promise<void> {
  * 返回停止函数。
  */
 export function scheduleBackup(): () => void {
+  // 启动期校验：路径错误 / 镜像漏拷脚本时立即暴露，而不是每天静默失败一次。
+  if (!existsSync(BACKUP_SCRIPT)) {
+    const msg = `[backup] 备份脚本不存在，已跳过定时备份: ${BACKUP_SCRIPT}`;
+    console.error(msg);
+    recordError('backup.script.missing', new Error(msg));
+    return () => {};
+  }
   runOneBackup().catch((e) => console.error('[backup] 首次失败:', e.message));
   timer = setInterval(() => { runOneBackup().catch((e) => console.error('[backup] 定时失败:', e.message)); }, INTERVAL_MS);
   if (timer.unref) timer.unref();

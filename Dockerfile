@@ -80,7 +80,7 @@ RUN if [ "$STRICT_LOCKFILE" = "1" ]; then \
 
 # 再拷源码并构建部署所需的包（server + 其依赖，以及 webapp + 其依赖，以及 cli）。
 COPY . .
-RUN pnpm --filter "@agent-harness/server..." --filter "@agent-harness/webapp..." --filter "@agent-harness/cli..." --filter "@agent-harness/rag-service..." build
+RUN pnpm --filter "@agent-harness/server..." --filter "@agent-harness/webapp..." --filter "@agent-harness/cli..." --filter "@agent-harness/rag-service..." --filter "./plugins/**" build
 
 # 编译 OS 级沙箱原生 helper（Linux only）。
 # 生产镜像必须产出 helper：用 HARNESS_NATIVE_STRICT=1 使「非 Linux / 缺编译器 / 缺库」一律失败，
@@ -118,6 +118,9 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/access ./access
 COPY --from=build /app/backend ./backend
 COPY --from=build /app/frontend ./frontend
+# 内置插件（customer-service / medical-aesthetics-lead / memo）：server 启动时扫描
+# /app/plugins/*/dist/index.js 自动启用；此前未复制导致三个内置插件在镜像中全部缺失。
+COPY --from=build /app/plugins ./plugins
 # RAG MCP 服务（@agent-harness/rag-service）：内置 MCP 默认清单引用 services/rag/dist/index.js，
 # 必须随镜像带入，否则容器内 MODULE_NOT_FOUND 导致 rag 检索不可用。
 COPY --from=build /app/services ./services

@@ -111,6 +111,7 @@ export function allActions(): Action[] {
     'chat:read',
     'chat:write',
     'chat:delete',
+    'account:self',
     'env:read',
     'upload:file',
     'provider:manage',

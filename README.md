@@ -413,6 +413,10 @@ OPEN_API_KEY=your-key node access/server/dist/server.js
 | `RATE_LIMIT` / `RATE_LIMIT_WINDOW_MS` | 单 IP 限流（窗口内请求数）；≤0 关闭               | 120 / 60000    |
 | `AUDIT_LOG`                           | 审计日志落盘路径；留空则仅输出 stdout（JSON 行）  | 空（stdout）   |
 | `TRUST_PROXY_CIDRS`                   | 可信代理网段（逗号分隔 CIDR）：仅当 TCP 对端落在列表内才采信 `cf-connecting-ip`/`X-Forwarded-For`，否则取 socket 地址（防伪造头绕过 IP 限流） | 回环（compose 缺省含 docker 网段） |
+| `PROXY_TRUSTED_PROXY_CIDRS`           | `AUTH_PROVIDER=proxy` 的可信网关网段（仅校验 socket 对端，忽略 `X-Forwarded-For`）；与 `PROXY_HMAC_SECRET` 至少配置一项，否则代理认证 fail-closed | 空（必须显式配置） |
+| `PROXY_HMAC_SECRET`                   | 代理 SSO 请求头签名密钥：HMAC-SHA256(`[user,groups,email,timestamp]`)；需配合 `x-forwarded-signature` + `x-forwarded-timestamp` | 空 |
+| `PLUGIN_MANIFEST_SECRET`              | 插件热升级清单验签密钥（HMAC 或 ed25519）；未配置时默认拒绝未验签升级 | 空（fail-closed） |
+| `PLUGIN_ALLOW_UNSIGNED_UPGRADE`       | 显式允许未验签插件升级（仅受控环境） | `off` |
 | `PASSWORD_RESET_INLINE_TOKEN`         | 忘记密码凭证回显开关：默认**带外交付**（凭证入库 + `auth.reset_token_issued` 日志提醒管理员转交）；`on` 才在 HTTP 响应回显（仅限本地演示，公网禁止） | `off`  |
 | `MCP_ALLOWED_COMMANDS`                | 运行时接入 MCP 的 stdio 命令白名单（basename 匹配） | `node,npx,uvx,bunx,python,python3,deno` |
 | `MCP_ALLOW_PRIVATE_SERVER_URL`        | 放行指向内网/元数据地址的 MCP serverUrl（默认拒绝，防特权 SSRF） | `off`  |

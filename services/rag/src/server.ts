@@ -140,6 +140,11 @@ export function createRagServer(opts: RagServerOptions) {
       const method = req.method || 'GET';
 
       if (path === '/v1/health' && method === 'GET') {
+        // 配置了静态令牌 / JWT 后，健康与指标端点同样要求认证（此前完全公开，
+        // 会泄露 chunk 数、缓存规模、队列与成本指标）。未配置认证时保持开放，
+        // 兼容本地/内网探针（resolveTenant 返回 default 租户，不阻断）。
+        const auth = resolveTenant(req, authOpts);
+        if ('error' in auth) return send(res, auth.error, { error: auth.message });
         // P1 修复：per-tenant 语料明细（租户 id + chunk 数）默认不暴露给匿名
         // 探测；RAG_EXPOSE_TENANT_METRICS=true 显式开启（内网监控需要时）。
         if ((process.env.RAG_EXPOSE_TENANT_METRICS || '').toLowerCase() === 'true') {
@@ -156,6 +161,8 @@ export function createRagServer(opts: RagServerOptions) {
       }
 
       if (path === '/v1/metrics' && method === 'GET') {
+        const auth = resolveTenant(req, authOpts);
+        if ('error' in auth) return send(res, auth.error, { error: auth.message });
         if ((process.env.RAG_EXPOSE_TENANT_METRICS || '').toLowerCase() === 'true') {
           metrics.setTenantChunks(store.tenantCounts?.() ?? {});
         }

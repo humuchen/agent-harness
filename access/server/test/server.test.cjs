@@ -161,6 +161,47 @@ test(
         'metrics.tokens.total 应为 number'
       );
 
+      // 5b) Prometheus 端点与 /api/metrics 同口径鉴权（安全加固：此前未走 readAction）。
+      r = await req('GET', '/api/metrics/prometheus');
+      assert.equal(r.status, 401, '无令牌 /api/metrics/prometheus 应 401');
+      r = await req('GET', '/api/metrics/prometheus', { headers: auth() });
+      assert.equal(r.status, 200, '带令牌 /api/metrics/prometheus 应 200');
+      assert.match(
+        r.headers['content-type'] || '',
+        /text\/plain/,
+        'Prometheus 响应应为 text/plain'
+      );
+
+      // 5c) /api/roles 运维概览需鉴权（安全加固：此前完全公开）。
+      r = await req('GET', '/api/roles');
+      assert.equal(r.status, 401, '无令牌 /api/roles 应 401');
+      r = await req('GET', '/api/roles', { headers: auth() });
+      assert.equal(r.status, 200, '带令牌 /api/roles 应 200');
+      assert.ok(
+        JSON.parse(r.body).permissions &&
+          typeof JSON.parse(r.body).permissions === 'object',
+        '/api/roles 应返回权限矩阵'
+      );
+
+      // 5d) CORS 预检需覆盖 PUT/PATCH 与自定义鉴权/CSRF/分区头（浏览器跨域可用）。
+      r = await req('OPTIONS', '/api/workspaces/x', {
+        headers: {
+          origin: 'https://app.example.com',
+          'access-control-request-method': 'PATCH'
+        }
+      });
+      assert.equal(r.status, 204, 'OPTIONS 预检应 204');
+      assert.match(
+        r.headers['access-control-allow-methods'] || '',
+        /PATCH/,
+        'allow-methods 应包含 PATCH'
+      );
+      assert.match(
+        r.headers['access-control-allow-headers'] || '',
+        /x-csrf-token/,
+        'allow-headers 应包含 x-csrf-token'
+      );
+
       // 6) /api/mcp/list 带令牌 → 200。
       r = await req('GET', '/api/mcp/list', { headers: auth() });
       assert.equal(r.status, 200, '/api/mcp/list 应 200');

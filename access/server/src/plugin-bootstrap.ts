@@ -23,9 +23,12 @@ import {
   PluginRegistryClient,
   getAgentRegistry,
   normalizeManifest,
+  validatePluginManifest,
+  verifyManifest,
   type PluginManifest,
   type PluginModule,
   type PluginEvent,
+  type SigScheme,
 } from '@agent-harness/core';
 import { structLog } from '@agent-harness/core';
 import { ServerPluginHost, WebPluginHost } from './plugin-ext.js';
@@ -206,25 +209,77 @@ export async function bootstrapPlugins(system: PluginSystem): Promise<string[]> 
 }
 
 /**
+ * 升级清单信任校验（防供应链 / 任意路径加载）。
+ *
+ * upgrade 曾直接信任请求体中的 manifest，且 loader.upgrade 跳过清单校验：
+ * 持 plugin:manage 的攻击者（或投毒的 registry）可把 `entry` 指向任意绝对路径 JS，
+ * 再经 disable → enable 触发 worker 加载，形成任意代码执行。
+ *
+ * 规则（fail-closed）：
+ * - 先跑 validatePluginManifest（必填字段 / 类型 / isolation 枚举）；
+ * - 配置 PLUGIN_MANIFEST_SECRET 时，必须提供有效签名（HMAC 默认，支持 ed25519 公钥）；
+ * - 未配置密钥时默认拒绝升级；仅显式 PLUGIN_ALLOW_UNSIGNED_UPGRADE=on 才放行（受控环境）。
+ */
+function assertTrustedUpgradeManifest(manifest: PluginManifest, signature?: string): void {
+  const errors = validatePluginManifest(manifest);
+  if (errors.length > 0) {
+    throw new Error(
+      `plugin "${manifest.id ?? '(unknown)'}": manifest validation failed:\n` +
+        errors.map((e) => `  - ${e.field}: ${e.message}`).join('\n')
+    );
+  }
+  const secret = (process.env.PLUGIN_MANIFEST_SECRET || '').trim();
+  if (secret) {
+    const scheme: SigScheme =
+      (process.env.PLUGIN_MANIFEST_SIG_SCHEME || 'hmac').toLowerCase() === 'ed25519'
+        ? 'ed25519'
+        : 'hmac';
+    if (!verifyManifest(manifest, signature ?? '', secret, scheme)) {
+      throw new Error(
+        `plugin "${manifest.id}": manifest signature verification failed (scheme=${scheme})`
+      );
+    }
+    return;
+  }
+  const allowUnsigned = ['on', '1', 'true'].includes(
+    (process.env.PLUGIN_ALLOW_UNSIGNED_UPGRADE || '').toLowerCase()
+  );
+  if (!allowUnsigned) {
+    throw new Error(
+      'plugin upgrade rejected: unsigned/unverified manifest. ' +
+        'Set PLUGIN_MANIFEST_SECRET (recommended) or, for controlled environments only, ' +
+        'PLUGIN_ALLOW_UNSIGNED_UPGRADE=on.'
+    );
+  }
+}
+
+/**
  * 解析插件升级目标 manifest（Phase 4 · 版本/依赖解析）。
- * - 优先用请求体中的 `manifest`（平台已校验过的完整清单）；
- * - 否则用 `PLUGIN_REGISTRY_URL` + `version` 经 registry 索引 + `resolveVersion` 拉取；
- *   version 支持 `latest` / `^x.y.z` / 精确版本。
- * 拉取到的 manifest 交给 `loader.upgrade`，其内部会按 `resolveDependencies` 校验依赖
- * 并按原启用态重注册——全链路复用既有能力，无新实现。
+ * - 请求体中的 `manifest` 必须通过 validatePluginManifest + 签名校验；
+ * - 否则用 `PLUGIN_REGISTRY_URL` + `version` 经 registry 索引 + `resolveVersion` 拉取，
+ *   同样要求 registry 条目携带可验证签名（除非显式允许未验签升级）。
+ * 拉取到的 manifest 交给 `loader.upgrade`，其内部会再校验清单并解析依赖。
  */
 export async function resolveUpgradeManifest(
   id: string,
-  body: { manifest?: PluginManifest; version?: string }
+  body: { manifest?: PluginManifest; version?: string; signature?: string }
 ): Promise<PluginManifest> {
-  if (body.manifest && body.manifest.id === id) return body.manifest;
+  if (body.manifest) {
+    if (body.manifest.id !== id) {
+      throw new Error(`upgrade manifest id mismatch: ${body.manifest.id} != ${id}`);
+    }
+    assertTrustedUpgradeManifest(body.manifest, body.signature);
+    return body.manifest;
+  }
   const registryUrl = process.env.PLUGIN_REGISTRY_URL;
   if (registryUrl && body.version) {
     const client = new PluginRegistryClient();
     const entries = await client.index(registryUrl);
     const matched = entries.filter((e) => e.id === id);
     if (matched.length === 0) throw new Error(`plugin "${id}" not found in registry`);
-    return client.resolveVersion(matched, body.version).manifest;
+    const entry = client.resolveVersion(matched, body.version);
+    assertTrustedUpgradeManifest(entry.manifest, entry.signature);
+    return entry.manifest;
   }
   throw new Error('upgrade requires body.manifest or PLUGIN_REGISTRY_URL + version');
 }

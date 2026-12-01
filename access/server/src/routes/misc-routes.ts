@@ -65,10 +65,25 @@ export async function handleMiscRoutes(
   if (!isMisc) return false;
 
   if (req.method === 'GET' && path === '/api/sessions') {
-    // 多租户记忆视图（P1-9）：列出所有已落盘记忆的会话 key 及后端类型。
+    // 多租户记忆视图（P1-9）：列出已落盘记忆的会话 key 及后端类型。
+    // 安全加固：key 形如 `<sub>::<session>`，非 admin 只能看到自己的前缀——
+    // 此前 viewer（sessions:read）能枚举全站用户的会话 key。
+    const ctx = await deps.guard(req, res, 'sessions:read');
+    if (!ctx) return true;
     const store = getMemoryStore();
     const keys = await store.list();
-    sendJson(res, { backend: store.kind, sessions: keys }, req);
+    // 记忆 key 实际形态（sanitizeKey 会把 `::` 规整为 `__`）：
+    //   无租户：`<sub>__<session>`；有租户：`<tenant>::<sub>__<session>`。
+    // 非 admin 只返回 owner 前缀匹配的 key，避免枚举全站会话；兼容历史裸 key。
+    const owned = (key: string): boolean => {
+      let rest = key;
+      if (ctx.tenantId && rest.startsWith(`${ctx.tenantId}::`)) {
+        rest = rest.slice(ctx.tenantId.length + 2);
+      }
+      return rest === ctx.sub || rest.startsWith(`${ctx.sub}__`);
+    };
+    const visible = ctx.role === 'admin' ? keys : keys.filter(owned);
+    sendJson(res, { backend: store.kind, sessions: visible }, req);
     return true;
   }
   if (path === '/api/memory') {
@@ -161,6 +176,9 @@ export async function handleMiscRoutes(
   }
   if (req.method === 'GET' && path === '/api/roles') {
     // 当前授权配置概览（不含令牌明文），便于运维核对角色权限矩阵。
+    // 安全加固：角色矩阵会暴露内部动作/角色映射，属运维信息，需 policy:read 鉴权。
+    const ctx = await deps.guard(req, res, 'policy:read');
+    if (!ctx) return true;
     sendJson(res, deps.authorizer.describe(), req);
     return true;
   }

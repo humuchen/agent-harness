@@ -68,8 +68,8 @@ docker run -p 4173:4173 \
 
 `Dockerfile` 多阶段：
 
-- **build**：`corepack enable` + pnpm 安装并 `pnpm -r build`（拓扑序 core → client → server → webapp → cli）。
-- **runtime**：`node:22-bookworm-slim`，非 root 运行，HEALTHCHECK 探活 `/health/ready`（真实探测 DB/Redis/内存水位；此前为 `/api/state`，该端点不探测依赖）。锁文件校验严格化：构建期 `STRICT_LOCKFILE=0` 为显式逃生门，漂移默认直接失败。
+- **build**：`corepack enable` + pnpm 安装并构建部署所需包（server / webapp / cli / rag + **`./plugins/**`**）。内置插件必须与 server 同批编译，否则镜像内只有源码没有 `dist/index.js`。
+- **runtime**：`node:22-bookworm-slim`，非 root 运行，HEALTHCHECK 探活 `/health/ready`（真实探测 DB/Redis/内存水位；此前为 `/api/state`，该端点不探测依赖）。运行层复制 `plugins/`（server 启动时扫描 `/app/plugins/*/dist/index.js` 自动启用；此前漏拷导致内置插件在镜像中全部缺失）。锁文件校验严格化：构建期 `STRICT_LOCKFILE=0` 为显式逃生门，漂移默认直接失败。
 
 ## 4. 镜像 CI（GHCR）
 
@@ -116,9 +116,20 @@ docker run -p 4173:4173 \
 | `oidc`          | IdP 签发 JWT（Keycloak/Okta/Azure AD/Auth0） | `Bearer <JWT>`                     | JWT 的 groups/roles claim |
 | `proxy`         | 部署在 SSO/LDAP 网关之后                     | 网关注入请求头                     | `X-Forwarded-Groups`      |
 
-**推荐路径（AUTH_PROVIDER=proxy）**：把服务部署在 SSO 网关（Authelia / OAuth2 Proxy / Keycloak / nginx `auth_request`）之后，认证后注入标准头，本服务据头映射角色，**无需实现任何 LDAP 协议**。可配 `PROXY_HMAC_SECRET` 防伪造。
+**推荐路径（AUTH_PROVIDER=proxy）**：把服务部署在 SSO 网关（Authelia / OAuth2 Proxy / Keycloak / nginx `auth_request`）之后，认证后注入标准头，本服务据头映射角色，**无需实现任何 LDAP 协议**。
 
-OIDC 直接对接：客户端拿 IdP 签发的 JWT，以 `Authorization: Bearer <JWT>` 调用；服务端用 JWKS 验签（支持 RS*/PS*/ES*/HS*），自动校验 `iss`/`aud`/`exp`，兼容密钥轮换。前端可经 `GET /api/auth/config` 取回元数据自实现授权码流 + PKCE。
+代理模式为 **fail-closed**：`PROXY_HMAC_SECRET` 与 `PROXY_TRUSTED_PROXY_CIDRS` 必须至少配置一项，否则服务拒绝所有代理认证请求。
+
+- **可信网段**（`PROXY_TRUSTED_PROXY_CIDRS`）：只校验 TCP 连接对端地址（`req.socket.remoteAddress`），**不信任 `X-Forwarded-For`**（该头由客户端可控，曾可伪造成 `127.0.0.1` 绕过网段限制）。同机网关通常配置 `127.0.0.0/8`，容器网关按实际网段配置。
+- **请求签名**（推荐，`PROXY_HMAC_SECRET`）：网关计算
+  `HMAC-SHA256(JSON.stringify([user, groups, email, timestamp]))`，
+  以十六进制写入 `x-forwarded-signature`，并把毫秒时间戳写入 `x-forwarded-timestamp`。
+  服务端默认允许 ±5 分钟偏差（`PROXY_HMAC_MAX_SKEW_MS` 可调），防止重放；签名必须覆盖全部身份字段，
+  **旧版仅签 `user` 的签名不再接受**（否则可保留合法签名、篡改 groups 提权）。
+- 头名可通过 `PROXY_USER_HEADER` / `PROXY_GROUPS_HEADER` / `PROXY_EMAIL_HEADER` /
+  `PROXY_HMAC_HEADER` / `PROXY_HMAC_TS_HEADER` 覆盖；组分隔符 `PROXY_GROUPS_SEPARATOR`。
+
+OIDC 直接对接：客户端拿 IdP 签发的 JWT，以 `Authorization: Bearer <JWT>` 调用；服务端用 JWKS 验签（支持 RS*/PS*/ES*/HS*），自动校验 `iss`/`aud`/`exp`（**缺失 `exp` 的令牌一律拒绝**），兼容密钥轮换。前端可经 `GET /api/auth/config` 取回元数据自实现授权码流 + PKCE。
 
 **break-glass**：即使启用 `oidc`/`proxy`，仍可设 `UI_TOKENS` 作静态令牌逃生通道（默认 operator）。
 
@@ -131,6 +142,9 @@ OIDC 直接对接：客户端拿 IdP 签发的 JWT，以 `Authorization: Bearer 
 - [ ] 修正 `render.yaml` 的 `startCommand` 为 `access/server/dist/server.js`
 - [ ] 多副本配 `REDIS_URL`；LB 开启 sticky session 获得最顺滑 SSE
 - [ ] K8s Secret / `image` / `ingress.host` 部署前替换为真实值（建议 Sealed/External Secrets）
+- [ ] `AUTH_PROVIDER=proxy` 时配置 `PROXY_HMAC_SECRET` 或 `PROXY_TRUSTED_PROXY_CIDRS`（否则代理认证 fail-closed 拒绝）
+- [ ] 插件热升级配置 `PLUGIN_MANIFEST_SECRET`；公网环境禁止 `PLUGIN_ALLOW_UNSIGNED_UPGRADE=on`
+- [ ] RAG 服务配置 `RAG_TOKENS`/`RAG_JWT_SECRET` 后，`/v1/health`、`/v1/metrics` 需带 Bearer 令牌（探针/抓取器同步配置）
 - [ ] `ENV_PLATFORM` 按是否需要真建环境选择 `local` / `k8s`（默认 `harness` 仅 dry-run）
 
 ## 9. 密钥管理（外部化）

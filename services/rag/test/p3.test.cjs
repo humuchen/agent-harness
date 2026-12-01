@@ -83,14 +83,14 @@ test('HTTP: JWT 鉴权 + 异步入库 + 缓存命中 + metrics + 分片持久化
     // 6) metrics 端点（Prometheus 文本）
     // P1 修复后：per-tenant 明细（租户 id + chunk 数）默认不向匿名暴露，
     // RAG_EXPOSE_TENANT_METRICS=true 显式开启后恢复。
-    const mr = await fetch(`${baseUrl}/v1/metrics`);
+    const mr = await fetch(`${baseUrl}/v1/metrics`, { headers: auth(jwt) });
     const text = await mr.text();
     assert.ok(text.includes('rag_retrieve_total'), 'metrics 应含检索计数');
     assert.ok(text.includes('rag_retrieve_latency_ms{p="95"}'), 'metrics 应含 P95');
     assert.ok(!text.includes('rag_tenant_chunks'), '默认不应暴露租户 chunk 明细');
     process.env.RAG_EXPOSE_TENANT_METRICS = 'true';
     try {
-      const mr2 = await fetch(`${baseUrl}/v1/metrics`);
+      const mr2 = await fetch(`${baseUrl}/v1/metrics`, { headers: auth(jwt) });
       const text2 = await mr2.text();
       assert.ok(text2.includes('rag_tenant_chunks{tenant="acme"} 1'), '显式开启后应含租户 chunk 计数');
     } finally {
@@ -98,7 +98,7 @@ test('HTTP: JWT 鉴权 + 异步入库 + 缓存命中 + metrics + 分片持久化
     }
 
     // 7) health 附队列统计
-    const hr = await fetch(`${baseUrl}/v1/health`);
+    const hr = await fetch(`${baseUrl}/v1/health`, { headers: auth(jwt) });
     const health = await hr.json();
     assert.ok(health.ingest.done >= 1, 'health 应含异步入库完成数');
     assert.ok(health.cache_size >= 2, 'health 应含缓存条目数');

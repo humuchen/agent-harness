@@ -472,7 +472,9 @@ export async function handleAccountRoutes(
   }
   if (req.method === 'POST' && path === '/api/account/change-password') {
     // 改密：需先登录（cookie 有效且 x-ah-username 双因子一致，由 guard 保证）。
-    const ctx = await deps.guard(req, res, 'chat:write');
+    // account:self 只授予「修改自己的账户」，与聊天写入权限解耦——此前 viewer 因
+    // 缺 chat:write 被恒拒 403，而 operator 的改密能力也错误依赖聊天权限。
+    const ctx = await deps.guard(req, res, 'account:self');
     if (!ctx) return true;
     const b = await readBody(req);
     const oldPw = typeof b?.oldPassword === 'string' ? b.oldPassword : '';

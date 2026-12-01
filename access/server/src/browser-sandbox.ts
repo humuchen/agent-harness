@@ -40,9 +40,12 @@ export interface CreateSessionInput {
 
 export interface SandboxManager {
   create(input: CreateSessionInput): Promise<SandboxSession>;
-  get(id: string): SandboxSession | undefined;
-  list(): SandboxSession[];
-  destroy(id: string): boolean;
+  /** 取会话；传入 owner 时仅返回该 owner 的会话（防 IDOR）。 */
+  get(id: string, owner?: string): SandboxSession | undefined;
+  /** 列举会话；传入 owner 时仅返回该 owner 的会话。 */
+  list(owner?: string): SandboxSession[];
+  /** 销毁会话；传入 owner 且不匹配时返回 false（不泄露会话是否存在）。 */
+  destroy(id: string, owner?: string): boolean;
 }
 
 /** 进程内存版实现：单实例、演示 / 单测友好，重启即丢失。 */
@@ -70,22 +73,25 @@ export class LocalSandboxManager implements SandboxManager {
     return cloneSession(session);
   }
 
-  get(id: string): SandboxSession | undefined {
+  get(id: string, owner?: string): SandboxSession | undefined {
     const s = this.sessions.get(id);
-    return s ? cloneSession(s) : undefined;
+    if (!s || (owner !== undefined && s.owner !== owner)) return undefined;
+    return cloneSession(s);
   }
 
-  list(): SandboxSession[] {
+  list(owner?: string): SandboxSession[] {
     const out: SandboxSession[] = [];
     for (const s of this.sessions.values()) {
-      if (s.status !== 'destroyed') out.push(cloneSession(s));
+      if (s.status === 'destroyed') continue;
+      if (owner !== undefined && s.owner !== owner) continue;
+      out.push(cloneSession(s));
     }
     return out;
   }
 
-  destroy(id: string): boolean {
+  destroy(id: string, owner?: string): boolean {
     const s = this.sessions.get(id);
-    if (!s) return false;
+    if (!s || (owner !== undefined && s.owner !== owner)) return false;
     s.status = 'destroyed';
     this.sessions.delete(id);
     return true;

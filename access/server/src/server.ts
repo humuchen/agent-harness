@@ -800,13 +800,12 @@ function readAction(path: string): Action | null {
     case '/api/mcp/presets':
       return 'mcp:read';
     case '/api/metrics':
+    case '/api/metrics/prometheus':
       return 'metrics:read';
     case '/api/jobs':
       return 'jobs:read';
     case '/api/data/gdpr':
       return 'memory:clear';
-    case '/api/sessions':
-      return 'sessions:read';
     case '/api/env':
       return 'env:read';
     case '/api/chat/sessions':
@@ -952,9 +951,10 @@ const server = createServer(
       // CORS 预检：仅当配置了跨域白名单时才需处理。
       if (req.method === 'OPTIONS') {
         const h: Record<string, string> = {
-          'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS',
+          'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
           'access-control-allow-headers':
-            'content-type,authorization,x-ah-username',
+            'content-type,authorization,x-ah-username,x-csrf-token,x-data-zone,x-approval-ticket',
+          'access-control-max-age': '600',
           ...corsHeaders(req)
         };
         res.writeHead(204, h);

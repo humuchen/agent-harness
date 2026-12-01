@@ -59,6 +59,8 @@ export type Action =
   | 'chat:read'
   | 'chat:write'
   | 'chat:delete'
+  // 账户自助动作（改密等）：与聊天/运维权限解耦，三种角色默认均可用。
+  | 'account:self'
   | 'env:read'
   | 'upload:file'
   | 'provider:manage'
@@ -172,6 +174,7 @@ const DEFAULT_MATRIX: Record<Role, Action[]> = {
     'chat:read',
     'chat:write',
     'chat:delete',
+    'account:self',
     'env:read',
     'upload:file',
     'provider:manage',
@@ -227,6 +230,7 @@ const DEFAULT_MATRIX: Record<Role, Action[]> = {
     'chat:read',
     'chat:write',
     'chat:delete',
+    'account:self',
     'env:read',
     'upload:file',
     'provider:manage',
@@ -264,6 +268,7 @@ const DEFAULT_MATRIX: Record<Role, Action[]> = {
     // 'a2a:receive',
     // 'a2a:send',
     'chat:read',
+    'account:self',
     'env:read',
     'workspace:read',
     'org:read',

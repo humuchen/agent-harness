@@ -35,8 +35,15 @@ export interface CollabRouteDeps {
   workspaceStore: WorkspaceStore;
 }
 
-/** 空间访问控制：admin 全可见；否则需为成员（owner 天然是成员）。 */
-function canAccessWorkspace(ws: Workspace, sub: string, role: string): boolean {
+/** 空间访问控制：admin 全可见；否则需为成员（owner 天然是成员）。
+ *  tenantId 参与判定：跨租户即使被误列为成员也不得访问（租户隔离优先于成员关系）。 */
+function canAccessWorkspace(
+  ws: Workspace,
+  sub: string,
+  role: string,
+  tenantId?: string
+): boolean {
+  if (ws.tenantId && ws.tenantId !== tenantId) return false;
   return role === 'admin' || ws.members.includes(sub) || ws.owner === sub;
 }
 
@@ -114,7 +121,7 @@ export async function handleCollabRoutes(
         sendJson(res, { error: 'not found' }, req);
         return true;
       }
-      if (!canAccessWorkspace(ws, ctx.sub, ctx.role)) {
+      if (!canAccessWorkspace(ws, ctx.sub, ctx.role, ctx.tenantId)) {
         sendJson(res, { error: 'forbidden' }, req);
         return true;
       }
@@ -131,7 +138,7 @@ export async function handleCollabRoutes(
       sendJson(res, { error: 'not found' }, req);
       return true;
     }
-    if (!canAccessWorkspace(ws, ctx.sub, ctx.role)) {
+    if (!canAccessWorkspace(ws, ctx.sub, ctx.role, ctx.tenantId)) {
       sendJson(res, { error: 'forbidden' }, req);
       return true;
     }
@@ -140,6 +147,12 @@ export async function handleCollabRoutes(
       return true;
     }
     if (req.method === 'PATCH' || req.method === 'PUT') {
+      // 仅 owner 或 admin 可修改空间（成员列表/技能白名单/配额均属治理面）。
+      // 此前任何成员都能改 members 把自己/他人加入、改 quota 绕过配额，与 DELETE 口径不一致。
+      if (ctx.role !== 'admin' && ws.owner !== ctx.sub) {
+        sendJson(res, { error: 'forbidden: only owner or admin can update' }, req);
+        return true;
+      }
       const body = await readBody(req);
       const updated = deps.workspaceStore.update(wsId, {
         ...(body?.name != null ? { name: String(body.name) } : {}),
@@ -284,12 +297,15 @@ export async function handleCollabRoutes(
     res.end(JSON.stringify({ error: 'method not allowed' }));
     return true;
   }
-  // ── P1-4 浏览器沙箱（受 sandbox:use 保护）──
+  // ── P1-4 浏览器沙箱（受 sandbox:use 保护 + owner 隔离）──
+  // 非 admin 只能看到/操作自己的会话；admin 保留运维视角（全量）。
+  const sandboxOwner = (ctx: { sub: string; role: string }) =>
+    ctx.role === 'admin' ? undefined : ctx.sub;
   if (path === '/api/sandbox/sessions') {
     if (req.method === 'GET') {
       const ctx = await deps.guard(req, res, 'sandbox:use');
       if (!ctx) return true;
-      sendJson(res, { items: getSandboxManager().list() }, req);
+      sendJson(res, { items: getSandboxManager().list(sandboxOwner(ctx)) }, req);
       return true;
     }
     if (req.method === 'POST') {
@@ -314,7 +330,7 @@ export async function handleCollabRoutes(
     if (req.method === 'GET') {
       const ctx = await deps.guard(req, res, 'sandbox:use');
       if (!ctx) return true;
-      const s = getSandboxManager().get(id);
+      const s = getSandboxManager().get(id, sandboxOwner(ctx));
       if (!s) {
         res.writeHead(404, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ error: 'session not found' }));
@@ -326,7 +342,7 @@ export async function handleCollabRoutes(
     if (req.method === 'DELETE') {
       const ctx = await deps.guard(req, res, 'sandbox:use');
       if (!ctx) return true;
-      const ok = getSandboxManager().destroy(id);
+      const ok = getSandboxManager().destroy(id, sandboxOwner(ctx));
       sendJson(res, { ok }, req);
       return true;
     }
