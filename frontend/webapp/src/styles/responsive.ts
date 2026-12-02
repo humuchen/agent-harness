@@ -49,11 +49,13 @@ export const responsive = `
     }
 
     /* 内容滚动时品牌头部固定：.sidebar 是滚动容器，.brand 用 sticky 钉在滚动顶，
-       补背景 + 微阴影，滚过时遮住下方滚动的导航项。 */
+       补玻璃背景 + 微阴影，滚过时遮住下方滚动的导航项（与 base 的玻璃品牌行一致）。 */
     .sidebar .brand {
       position: sticky;
       top: 0;
-      background: var(--ah-surface-1);
+      background: var(--ah-glass-strong);
+      -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+      backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
       box-shadow: 0 6px 8px -6px rgba(0, 0, 0, 0.35);
       z-index: 2;
       padding-bottom: 8px;
@@ -201,7 +203,9 @@ export const responsive = `
       box-sizing: border-box;
       height: var(--ah-tabbar-h, calc(48px + env(safe-area-inset-bottom, 0px)));
       padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
-      background: var(--ah-surface-1);
+      background: var(--ah-glass-strong);
+      -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+      backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
       box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
     }
     .m-tab {

@@ -10,19 +10,19 @@ export const confidence = `
     }
     .confidence {
       /* 等级主色：驱动量表环、分数、等级文字三处统一着色。 */
-      --conf-c: var(--ah-accent, #2997ff);
+      --conf-c: var(--ah-accent);
       display: flex;
       flex-direction: column;
       gap: 13px;
     }
     .confidence.level-high {
-      --conf-c: var(--ah-success, #34c759);
+      --conf-c: var(--ah-success);
     }
     .confidence.level-mid {
       --conf-c: var(--ah-warning, #ff9f0a);
     }
     .confidence.level-low {
-      --conf-c: var(--ah-danger, #e24b4a);
+      --conf-c: var(--ah-danger);
     }
     .conf-head {
       display: flex;
@@ -100,28 +100,28 @@ export const confidence = `
       border-color: var(--ah-border);
     }
     .conf-badge.ok {
-      color: var(--ah-success, #34c759);
+      color: var(--ah-success);
       background: color-mix(
         in srgb,
-        var(--ah-success, #34c759) 14%,
+        var(--ah-success) 14%,
         transparent
       );
       border-color: color-mix(
         in srgb,
-        var(--ah-success, #34c759) 36%,
+        var(--ah-success) 36%,
         transparent
       );
     }
     .conf-badge.err {
-      color: var(--ah-danger, #e24b4a);
+      color: var(--ah-danger);
       background: color-mix(
         in srgb,
-        var(--ah-danger, #e24b4a) 14%,
+        var(--ah-danger) 14%,
         transparent
       );
       border-color: color-mix(
         in srgb,
-        var(--ah-danger, #e24b4a) 36%,
+        var(--ah-danger) 36%,
         transparent
       );
     }
@@ -150,18 +150,31 @@ export const confidence = `
     .conf-fill {
       height: 100%;
       border-radius: 4px;
-      background: var(--ah-accent, #2997ff);
+      background: var(--ah-accent);
       transition: width 0.45s ease;
     }
-    /* 进度条语义着色：成功率=绿、缓存=蓝、错误节点=红。 */
+    /* 进度条语义着色：成功率=绿、缓存=蓝、错误节点=红。渐变终点用同色调亮色，
+       随令牌主题自动适配（替代旧设计稿的固定浅色）。 */
     .conf-fill.ok {
-      background: linear-gradient(90deg, var(--ah-success, #34c759), #6ee7a8);
+      background: linear-gradient(
+        90deg,
+        var(--ah-success),
+        color-mix(in srgb, var(--ah-success) 55%, #fff)
+      );
     }
     .conf-fill.info {
-      background: linear-gradient(90deg, var(--ah-accent, #2997ff), #7dbeff);
+      background: linear-gradient(
+        90deg,
+        var(--ah-accent),
+        color-mix(in srgb, var(--ah-accent) 55%, #fff)
+      );
     }
     .conf-fill.warn {
-      background: linear-gradient(90deg, var(--ah-danger, #e24b4a), #ff7a72);
+      background: linear-gradient(
+        90deg,
+        var(--ah-danger),
+        color-mix(in srgb, var(--ah-danger) 55%, #fff)
+      );
     }
     .conf-val {
       font-size: 12px;
@@ -182,7 +195,7 @@ export const confidence = `
       padding: 7px 10px;
       font-size: 12px;
       font-weight: 600;
-      color: var(--ah-success, #34c759);
+      color: var(--ah-success);
       list-style: none;
       user-select: none;
     }
@@ -207,9 +220,9 @@ export const confidence = `
       margin-top: 1px;
       padding: 8px 10px;
       border-radius: 8px;
-      background: color-mix(in srgb, var(--ah-accent, #2997ff) 7%, transparent);
+      background: color-mix(in srgb, var(--ah-accent) 7%, transparent);
       border: 1px solid
-        color-mix(in srgb, var(--ah-accent, #2997ff) 22%, var(--ah-border));
+        color-mix(in srgb, var(--ah-accent) 22%, var(--ah-border));
       font-size: 11.5px;
       line-height: 1.55;
       color: var(--ah-text-muted);
@@ -219,7 +232,7 @@ export const confidence = `
       height: 14px;
       flex: 0 0 auto;
       margin-top: 1px;
-      color: var(--ah-accent, #2997ff);
+      color: var(--ah-accent);
     }
     .conf-note span {
       min-width: 0;

@@ -1197,19 +1197,22 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--ah-radius-sm);
-    background: var(--ah-surface-2);
-    border: 1px solid var(--ah-border);
+    background: var(--ah-glass);
+    box-shadow: inset 0 0 0 0.5px var(--ah-rim), inset 0 1px 1px var(--ah-shine);
+    border: none;
     color: var(--ah-text-muted);
     cursor: pointer;
     padding: 0;
     font-family: inherit;
     transition:
       color 0.15s,
-      border-color 0.15s;
+      background 0.15s,
+      box-shadow 0.15s;
   }
   .topbar-refresh:hover {
     color: var(--ah-text);
-    border-color: var(--ah-accent);
+    background: var(--ah-glass-active);
+    box-shadow: inset 0 0 0 0.5px var(--ah-rim-strong), inset 0 1px 1px var(--ah-shine);
   }
   .topbar-refresh svg {
     width: 16px;

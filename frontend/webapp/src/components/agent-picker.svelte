@@ -185,10 +185,10 @@
     border: none;
     background: color-mix(
       in srgb,
-      var(--ah-accent, #2997ff) 14%,
+      var(--ah-accent) 14%,
       transparent
     );
-    color: var(--ah-accent, #2997ff);
+    color: var(--ah-accent);
     font-size: 12px;
     font-weight: 500;
     height: var(--ah-h-lg);
@@ -256,7 +256,7 @@
     }
   }
 
-  /* 弹层面板：锚定按钮、向上展开（工具栏位于页面底部） */
+  /* 弹层面板：锚定按钮、向上展开（工具栏位于页面底部）。Glisse 玻璃面板。 */
   .panel {
     position: absolute;
     left: 0;
@@ -266,10 +266,12 @@
     max-width: calc(100vw - 24px);
     max-height: min(320px, 60vh);
     overflow-y: auto;
-    background: var(--ah-surface-1);
-    border: 1px solid var(--ah-border);
+    background: var(--ah-glass-strong);
+    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    border: 1px solid var(--ah-rim);
     border-radius: var(--ah-radius-lg, 12px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
     padding: 6px;
     box-sizing: border-box;
     scrollbar-width: thin;
@@ -306,7 +308,7 @@
   .item.selected {
     background: color-mix(
       in srgb,
-      var(--ah-accent, #2997ff) 14%,
+      var(--ah-accent) 14%,
       transparent
     );
   }
@@ -317,7 +319,7 @@
     color: var(--ah-text-muted);
   }
   .item.selected svg {
-    color: var(--ah-accent, #2997ff);
+    color: var(--ah-accent);
   }
   .item .name {
     flex: 1 1 auto;
@@ -328,7 +330,7 @@
   }
   .item .check {
     flex-shrink: 0;
-    color: var(--ah-accent, #2997ff);
+    color: var(--ah-accent);
     font-size: 14px;
   }
 

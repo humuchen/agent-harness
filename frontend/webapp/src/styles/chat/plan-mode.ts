@@ -34,35 +34,35 @@ export const planMode = `
     white-space: nowrap;
   }
   .pill.pending {
-    background: rgba(250, 204, 21, 0.15);
-    color: #facc15;
+    background: color-mix(in srgb, var(----ah-warning) 15%, transparent);
+    color: var(--ah-warning);
   }
   .pill.running {
-    background: rgba(41, 151, 255, 0.18);
-    color: #2997ff;
+    background: color-mix(in srgb, var(----ah-accent) 18%, transparent);
+    color: var(--ah-accent);
   }
   .pill.done {
-    background: rgba(52, 211, 153, 0.16);
-    color: #34d399;
+    background: color-mix(in srgb, var(----ah-success) 16%, transparent);
+    color: var(--ah-success);
   }
   .pill.cancelled {
-    background: rgba(148, 163, 184, 0.18);
-    color: #94a3b8;
+    background: color-mix(in srgb, var(----ah-text-muted) 18%, transparent);
+    color: var(--ah-text-muted);
   }
   .pill.failed {
-    background: rgba(248, 113, 113, 0.16);
-    color: #f87171;
+    background: color-mix(in srgb, var(----ah-danger) 16%, transparent);
+    color: var(--ah-danger);
   }
   .pill.awaiting {
-    background: rgba(251, 191, 36, 0.18);
-    color: #fbbf24;
+    background: color-mix(in srgb, var(----ah-warning) 18%, transparent);
+    color: var(--ah-warning);
   }
   .plan-btn {
     border: none;
     padding: 5px 14px;
     font-size: 13px;
     cursor: pointer;
-    background: #2997ff;
+    background: var(--ah-accent);
     color: #fff;
   }
   .plan-btn:hover {
@@ -137,7 +137,7 @@ export const planMode = `
     border-top: none;
   }
   .plan-task.active {
-    background: rgba(41, 151, 255, 0.06);
+    background: color-mix(in srgb, var(----ah-accent) 6%, transparent);
     border-radius: 8px;
   }
   .pt-head {
@@ -158,8 +158,8 @@ export const planMode = `
     flex-shrink: 0;
   }
   .plan-task.done .pt-mark {
-    background: rgba(52, 211, 153, 0.18);
-    color: #34d399;
+    background: color-mix(in srgb, var(----ah-success) 18%, transparent);
+    color: var(--ah-success);
     border-color: transparent;
   }
   .plan-task.done b {
@@ -167,22 +167,22 @@ export const planMode = `
     opacity: 0.65;
   }
   .plan-task.failed {
-    background: rgba(248, 113, 113, 0.06);
+    background: color-mix(in srgb, var(----ah-danger) 6%, transparent);
     border-radius: 8px;
   }
   .plan-task.failed .pt-mark {
-    background: rgba(248, 113, 113, 0.18);
-    color: #f87171;
+    background: color-mix(in srgb, var(----ah-danger) 18%, transparent);
+    color: var(--ah-danger);
     border-color: transparent;
   }
   /* P3：待审批任务行（琥珀色高亮，与 pill.awaiting 同色系）。 */
   .plan-task.awaiting {
-    background: rgba(251, 191, 36, 0.07);
+    background: color-mix(in srgb, var(----ah-warning) 7%, transparent);
     border-radius: 8px;
   }
   .plan-task.awaiting .pt-mark {
-    background: rgba(251, 191, 36, 0.18);
-    color: #fbbf24;
+    background: color-mix(in srgb, var(----ah-warning) 18%, transparent);
+    color: var(--ah-warning);
     border-color: transparent;
   }
   /* P3：任务标题旁的「🔒 需审批」徽章（requireApproval 任务静态标记）。 */
@@ -191,8 +191,8 @@ export const planMode = `
     font-size: 11px;
     padding: 1px 6px;
     border-radius: 999px;
-    background: rgba(251, 191, 36, 0.14);
-    color: #fbbf24;
+    background: color-mix(in srgb, var(----ah-warning) 14%, transparent);
+    color: var(--ah-warning);
     vertical-align: middle;
     white-space: nowrap;
   }
@@ -264,8 +264,8 @@ export const planMode = `
   }
   /* P2.6：镜像回退来源标注（检查点 404 后从 planStatus 历史镜像水合）。 */
   .wf-replay-mirror-hint {
-    border: 1px solid var(--ah-amber, rgba(245, 158, 11, 0.45));
-    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid var(--ah-amber, color-mix(in srgb, var(----ah-warning) 45%, transparent));
+    background: color-mix(in srgb, var(----ah-warning) 10%, transparent);
     color: var(--ah-text);
     font-size: 12px;
     line-height: 1.6;
@@ -286,7 +286,7 @@ export const planMode = `
   }
   .wf-replay-err {
     width: 100%;
-    color: #f87171;
+    color: var(--ah-danger);
     font-size: 12px;
     line-height: 1.5;
   }
@@ -303,15 +303,15 @@ export const planMode = `
     margin: 0 0 8px;
   }
   .wf-replay-row.failed {
-    border-color: rgba(248, 113, 113, 0.4);
+    border-color: color-mix(in srgb, var(----ah-danger) 40%, transparent);
   }
   .wf-replay-row.done {
-    border-color: rgba(52, 211, 153, 0.3);
+    border-color: color-mix(in srgb, var(----ah-success) 30%, transparent);
   }
   /* P3：待审批行（琥珀色边框 + 底色）。 */
   .wf-replay-row.awaiting {
-    border-color: rgba(251, 191, 36, 0.4);
-    background: rgba(251, 191, 36, 0.05);
+    border-color: color-mix(in srgb, var(----ah-warning) 40%, transparent);
+    background: color-mix(in srgb, var(----ah-warning) 5%, transparent);
   }
   /* P3：抽屉内「批准并继续 / 批准此节点」操作区。 */
   .wf-replay-approve {
@@ -323,7 +323,7 @@ export const planMode = `
   }
   .wf-replay-approve-hint {
     font-size: 12px;
-    color: var(--ah-muted, #94a3b8);
+    color: var(--ah-muted, var(--ah-text-muted));
   }
   .wf-replay-row-head {
     display: flex;
@@ -608,16 +608,16 @@ export const planMode = `
   }
   /* 状态着色：error/blocked 行提亮，其余默认 surface。 */
   .wf-trace-line.error {
-    background: rgba(248, 113, 113, 0.1);
+    background: color-mix(in srgb, var(----ah-danger) 10%, transparent);
   }
   .wf-trace-line.error .wf-trace-label {
-    color: #f87171;
+    color: var(--ah-danger);
   }
   .wf-trace-line.blocked {
-    background: rgba(251, 191, 36, 0.12);
+    background: color-mix(in srgb, var(----ah-warning) 12%, transparent);
   }
   .wf-trace-line.blocked .wf-trace-label {
-    color: #fbbf24;
+    color: var(--ah-warning);
   }
 
   /* ---- 计划模式（P0）：propose 阶段进度条（理解需求 → 调研中 → 生成计划） ---- */
@@ -643,12 +643,12 @@ export const planMode = `
     transition: color 0.2s, border-color 0.2s, background 0.2s;
   }
   .pp-step.on {
-    color: #2997ff;
-    border-color: rgba(41, 151, 255, 0.5);
-    background: rgba(41, 151, 255, 0.1);
+    color: var(--ah-accent);
+    border-color: color-mix(in srgb, var(----ah-accent) 50%, transparent);
+    background: color-mix(in srgb, var(----ah-accent) 10%, transparent);
   }
   .pp-step.cur {
-    background: rgba(41, 151, 255, 0.2);
+    background: color-mix(in srgb, var(----ah-accent) 20%, transparent);
     font-weight: 600;
   }
   .pp-arrow {
@@ -667,12 +667,12 @@ export const planMode = `
     height: 12px;
     flex: 0 0 auto;
     border-radius: 50%;
-    border: 2px solid rgba(41, 151, 255, 0.25);
-    border-top-color: #2997ff;
+    border: 2px solid color-mix(in srgb, var(----ah-accent) 25%, transparent);
+    border-top-color: var(--ah-accent);
     animation: pa-rotate 0.9s linear infinite;
   }
   .pa-text {
-    color: #2997ff;
+    color: var(--ah-accent);
   }
   .plan-elapsed {
     margin-left: auto;
@@ -686,7 +686,7 @@ export const planMode = `
   }
   /* 规划中断态：流结束但计划未产出（断线/超时），明确提示可重试。 */
   .plan-aborted {
-    color: #fbbf24;
+    color: var(--ah-warning);
     opacity: 0.9;
   }
   @keyframes pa-rotate {
@@ -697,9 +697,9 @@ export const planMode = `
 
   /* ---- 计划模式（P0）：目标澄清卡（plan:clarify） ---- */
   .clarify-card {
-    border: 1px solid rgba(251, 191, 36, 0.4);
+    border: 1px solid color-mix(in srgb, var(----ah-warning) 40%, transparent);
     border-radius: 12px;
-    background: rgba(251, 191, 36, 0.06);
+    background: color-mix(in srgb, var(----ah-warning) 6%, transparent);
     padding: 14px 16px;
     margin: 6px 0;
   }
@@ -718,8 +718,8 @@ export const planMode = `
     font-size: 12px;
     padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(41, 151, 255, 0.15);
-    color: #2997ff;
+    background: color-mix(in srgb, var(----ah-accent) 15%, transparent);
+    color: var(--ah-accent);
     white-space: nowrap;
   }
   .cg-text {
@@ -760,13 +760,13 @@ export const planMode = `
       background 0.15s;
   }
   .cq-chip:hover {
-    border-color: rgba(41, 151, 255, 0.5);
+    border-color: color-mix(in srgb, var(----ah-accent) 50%, transparent);
     color: var(--ah-text);
   }
   .cq-chip.on {
-    background: rgba(41, 151, 255, 0.18);
-    border-color: rgba(41, 151, 255, 0.6);
-    color: #2997ff;
+    background: color-mix(in srgb, var(----ah-accent) 18%, transparent);
+    border-color: color-mix(in srgb, var(----ah-accent) 60%, transparent);
+    color: var(--ah-accent);
     font-weight: 600;
   }
   .cq-chip:disabled {
@@ -786,7 +786,7 @@ export const planMode = `
   }
   .cq-custom:focus {
     outline: none;
-    border-color: rgba(41, 151, 255, 0.6);
+    border-color: color-mix(in srgb, var(----ah-accent) 60%, transparent);
   }
   .cq-custom::placeholder,
   .clarify-input::placeholder {
@@ -814,7 +814,7 @@ export const planMode = `
   }
   .clarify-input:focus {
     outline: none;
-    border-color: rgba(41, 151, 255, 0.6);
+    border-color: color-mix(in srgb, var(----ah-accent) 60%, transparent);
   }
   .clarify-actions {
     display: flex;

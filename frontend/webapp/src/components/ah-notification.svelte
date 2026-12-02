@@ -164,9 +164,11 @@
     box-sizing: border-box;
     padding: 11px 12px;
     border-radius: var(--ah-radius-md);
-    background: var(--ah-surface-2);
-    border: 1px solid var(--ah-border);
-    box-shadow: var(--ah-shadow);
+    background: var(--ah-glass-strong);
+    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    border: 1px solid var(--ah-rim);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
     font-size: 13px;
     line-height: 1.5;
     overflow: hidden;

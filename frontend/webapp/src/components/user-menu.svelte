@@ -357,16 +357,19 @@
     inset: 0;
     z-index: 60;
   }
+  /* Glisse 玻璃下拉：半透明面板 + 背后模糊 + rim 描边 + 浮层投影 */
   .menu {
     position: absolute;
     top: calc(100% + 10px);
     right: 0;
     z-index: 61;
     width: 248px;
-    background: var(--ah-surface-1);
-    border: 1px solid var(--ah-border);
+    background: var(--ah-glass-strong);
+    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    border: 1px solid var(--ah-rim);
     border-radius: var(--ah-radius-md);
-    box-shadow: var(--ah-shadow);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
     overflow: hidden;
     animation: aum-pop 0.14s ease;
     transform-origin: top right;

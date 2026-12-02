@@ -4,11 +4,11 @@ export const trace = `
     .trace {
       margin-bottom: 10px;
       border: 1px solid var(--ah-border);
-      border-left: 3px solid var(--ah-accent, #2997ff);
+      border-left: 3px solid var(--ah-accent);
       border-radius: 10px;
       background: color-mix(
         in srgb,
-        var(--ah-accent, #2997ff) 5%,
+        var(--ah-accent) 5%,
         var(--ah-surface-2)
       );
       overflow: hidden;
@@ -18,7 +18,7 @@ export const trace = `
       padding: 9px 12px;
       font-size: 12.5px;
       font-weight: 600;
-      color: var(--ah-accent, #2997ff);
+      color: var(--ah-accent);
       list-style: none;
       display: flex;
       align-items: center;
@@ -86,18 +86,18 @@ export const trace = `
     .tbadge.err {
       background: color-mix(
         in srgb,
-        var(--ah-danger, #e24b4a) 16%,
+        var(--ah-danger) 16%,
         transparent
       );
-      color: var(--ah-danger, #e24b4a);
+      color: var(--ah-danger);
     }
     .tbadge.pend {
       background: color-mix(
         in srgb,
-        var(--ah-accent, #2997ff) 16%,
+        var(--ah-accent) 16%,
         transparent
       );
-      color: var(--ah-accent, #2997ff);
+      color: var(--ah-accent);
     }
     .tchips {
       display: flex;
@@ -130,17 +130,17 @@ export const trace = `
       transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
     .tchip-btn:hover {
-      border-color: var(--ah-accent, #2997ff);
-      color: var(--ah-accent, #2997ff);
+      border-color: var(--ah-accent);
+      color: var(--ah-accent);
     }
     .tchip-btn.active {
       background: color-mix(
         in srgb,
-        var(--ah-accent, #2997ff) 18%,
+        var(--ah-accent) 18%,
         var(--ah-surface-3, #262a31)
       );
-      border-color: var(--ah-accent, #2997ff);
-      color: var(--ah-accent, #2997ff);
+      border-color: var(--ah-accent);
+      color: var(--ah-accent);
     }
     .tmsg-list {
       display: block;
@@ -167,10 +167,10 @@ export const trace = `
       display: none;
     }
     .tnode.kind-llm > .tnode-head.tnode-head-btn:hover .tlabel {
-      color: var(--ah-accent, #2997ff);
+      color: var(--ah-accent);
     }
     .tnode.kind-llm > .tnode-head.tnode-head-btn:focus-visible {
-      outline: 1px solid var(--ah-accent, #2997ff);
+      outline: 1px solid var(--ah-accent);
       outline-offset: 2px;
       border-radius: 4px;
     }
@@ -225,13 +225,13 @@ export const trace = `
       transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
     .trace-collapse-all:hover {
-      color: var(--ah-accent, #2997ff);
-      border-color: var(--ah-accent, #2997ff);
+      color: var(--ah-accent);
+      border-color: var(--ah-accent);
     }
     .trace-collapse-all:active {
       background: color-mix(
         in srgb,
-        var(--ah-accent, #2997ff) 14%,
+        var(--ah-accent) 14%,
         var(--ah-surface-2, #1f2228)
       );
     }
@@ -310,14 +310,14 @@ export const trace = `
     .tmsg-item.role-user .tmsg-role {
       background: color-mix(
         in srgb,
-        var(--ah-accent, #2997ff) 20%,
+        var(--ah-accent) 20%,
         transparent
       );
-      color: var(--ah-accent, #2997ff);
+      color: var(--ah-accent);
     }
     .tmsg-item.role-assistant .tmsg-role {
-      background: color-mix(in srgb, #34c759 20%, transparent);
-      color: #34c759;
+      background: color-mix(in srgb, var(--ah-success) 20%, transparent);
+      color: var(--ah-success);
     }
     .tmsg-item.role-system .tmsg-role {
       background: var(--ah-surface-3, #262a31);
@@ -376,17 +376,17 @@ export const trace = `
       border-radius: 7px;
     }
     .tresult.retrieval {
-      border-left: 3px solid var(--ah-success, #34c759);
+      border-left: 3px solid var(--ah-success);
       background: color-mix(
         in srgb,
-        var(--ah-success, #34c759) 8%,
+        var(--ah-success) 8%,
         var(--ah-surface-2)
       );
     }
     .tres-title {
       font-size: 10.5px;
       font-weight: 600;
-      color: var(--ah-success, #34c759);
+      color: var(--ah-success);
       margin-bottom: 4px;
       letter-spacing: 0.03em;
     }
@@ -413,7 +413,7 @@ export const trace = `
       content: '▸';
       font-size: 10px;
       line-height: 1;
-      color: var(--ah-success, #34c759);
+      color: var(--ah-success);
       transition: transform 0.15s ease;
     }
     .tresult.tres-fold[open] > summary::before {
@@ -497,7 +497,7 @@ export const trace = `
     }
     /* 节点类型着色（圆点 + 标签前缀色） */
     .tnode.kind-step > summary .tdot {
-      background: var(--ah-accent, #2997ff);
+      background: var(--ah-accent);
     }
     .tnode.kind-llm > summary .tdot {
       background: #9b6dff;
@@ -506,7 +506,7 @@ export const trace = `
       background: var(--ah-text-muted);
     }
     .tnode.kind-retrieval > summary .tdot {
-      background: var(--ah-success, #34c759);
+      background: var(--ah-success);
     }
     .tnode.kind-cost > summary .tdot {
       background: #f0a020;
@@ -630,9 +630,9 @@ export const trace = `
       color: #ffb84d;
     }
     .tnode.kind-cost .tgrp-usage .tchip {
-      background: color-mix(in srgb, #2997ff 15%, var(--ah-surface-2));
-      border-color: color-mix(in srgb, #2997ff 38%, var(--ah-border));
-      color: var(--ah-accent, #2997ff);
+      background: color-mix(in srgb, var(--ah-accent) 15%, var(--ah-surface-2));
+      border-color: color-mix(in srgb, var(--ah-accent) 38%, var(--ah-border));
+      color: var(--ah-accent);
     }
     .tnode.kind-cost .tgrp-usage .tchip b {
       color: #6db5ff;
@@ -778,15 +778,15 @@ export const trace = `
     .tnode.kind-tokencache .tgrp-info .tchip {
       background: color-mix(
         in srgb,
-        var(--ah-accent, #2997ff) 15%,
+        var(--ah-accent) 15%,
         var(--ah-surface-2)
       );
       border-color: color-mix(
         in srgb,
-        var(--ah-accent, #2997ff) 38%,
+        var(--ah-accent) 38%,
         var(--ah-border)
       );
-      color: var(--ah-accent, #2997ff);
+      color: var(--ah-accent);
     }
     .tnode.kind-tokencache .tgrp-info .tchip b {
       color: #6db5ff;
@@ -833,14 +833,14 @@ export const trace = `
       }
     }
     .tnode.kind-verify > summary .tdot {
-      background: var(--ah-success, #34c759);
+      background: var(--ah-success);
     }
     .tnode.kind-guardrail > summary .tdot,
     .tnode.kind-budget > summary .tdot,
     .tnode.kind-error > summary .tdot {
-      background: var(--ah-danger, #e24b4a);
+      background: var(--ah-danger);
     }
     .tnode.status-error > summary .tlabel {
-      color: var(--ah-danger, #e24b4a);
+      color: var(--ah-danger);
     }
 `;

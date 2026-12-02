@@ -4,11 +4,11 @@ export const mergedView = `
   .think {
     margin-bottom: 10px;
     border: 1px solid var(--ah-border);
-    border-left: 1px dashed var(--ah-accent, #2997ff);
+    border-left: 1px dashed var(--ah-accent);
     border-radius: 10px;
     background: color-mix(
       in srgb,
-      var(--ah-accent, #2997ff) 5%,
+      var(--ah-accent) 5%,
       var(--ah-surface-2)
     );
     overflow: hidden;
@@ -31,7 +31,7 @@ export const mergedView = `
     padding: 7px 10px 7px 12px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--ah-accent, #2997ff);
+    color: var(--ah-accent);
     cursor: pointer;
     user-select: none;
   }
@@ -54,7 +54,7 @@ export const mergedView = `
     font-size: 11px;
     font-weight: 500;
     font-style: normal;
-    color: var(--ah-accent, #2997ff);
+    color: var(--ah-accent);
     flex: 0 0 auto;
   }
   .think-count {
@@ -121,7 +121,7 @@ export const mergedView = `
   .dvars-title {
     font-size: 11px;
     font-weight: 600;
-    color: var(--ah-success, #34c759);
+    color: var(--ah-success);
     margin-bottom: 6px;
   }
   .dvars-grid {

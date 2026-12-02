@@ -23,11 +23,11 @@ export const base = `
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--ah-border);
+    background: var(--ah-rim-strong);
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--ah-text-muted);
+    background: var(--ah-text-faint);
   }
   /* 移动端（含 Capacitor WebView）整体隐藏滚动条：文档根、所有滚动容器、
      伪元素全部吃掉。Firefox/WebKit/IE-Edge 三套语法并写。 */
@@ -48,12 +48,15 @@ export const base = `
       height: 0 !important;
     }
   }
+  /* Glisse 顶栏：bg 半透明铺底 + 背后模糊，滚动内容从其下方穿过时呈现玻璃质感 */
   .topbar {
     display: flex;
     align-items: center;
     gap: 16px;
     padding: 12px 20px;
-    background: var(--ah-surface-1);
+    background: var(--ah-glass-strong);
+    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
     border-bottom: 1px solid var(--ah-border);
     flex: 0 0 auto;
   }
@@ -70,12 +73,15 @@ export const base = `
     font-family: var(--ah-font-display);
     font-weight: 700;
     font-size: 16px;
+    letter-spacing: -0.02em;
     white-space: nowrap;
     justify-content: center;
     position: sticky;
     top: 0;
     z-index: 3;
-    background: var(--ah-surface-1);
+    background: var(--ah-glass-strong);
+    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
     padding: 20px 0 0;
     box-shadow: 0 6px 8px -6px rgba(0, 0, 0, 0.35);
   }
@@ -88,11 +94,13 @@ export const base = `
     align-items: center;
     justify-content: center;
     border-radius: var(--ah-radius-sm);
-    background: var(--ah-surface-2);
+    background: var(--ah-glass);
+    box-shadow: inset 0 0 0 0.5px var(--ah-rim), inset 0 1px 1px var(--ah-shine);
     border: none;
     color: var(--ah-text-muted);
     cursor: pointer;
     font-family: inherit;
+    transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
   }
   /* 展开/收起图标（面板左栏样式：圆角矩形＋左侧竖直分隔线） */
   .sidebar-toggle .toggle-icon {
@@ -102,7 +110,8 @@ export const base = `
   }
   .sidebar-toggle:hover {
     color: var(--ah-text);
-    border-color: var(--ah-accent);
+    background: var(--ah-glass-active);
+    box-shadow: inset 0 0 0 0.5px var(--ah-rim-strong), inset 0 1px 1px var(--ah-shine);
   }
   .logo {
     width: 22px;
@@ -130,8 +139,8 @@ export const base = `
     align-items: center;
     padding: 3px 10px;
     border-radius: var(--ah-radius-pill);
-    background: var(--ah-surface-2);
-    border: 1px solid var(--ah-border);
+    background: var(--ah-glass);
+    box-shadow: inset 0 0 0 0.5px var(--ah-rim);
     font-size: 12px;
     color: var(--ah-text-muted);
     white-space: nowrap;
@@ -141,15 +150,18 @@ export const base = `
     color: var(--ah-success);
     background: var(--ah-success-soft);
     border-color: transparent;
+    box-shadow: inset 0 0 0 0.5px var(--ah-success-soft);
   }
   .pill.err {
     color: var(--ah-danger);
     background: var(--ah-danger-soft);
     border-color: transparent;
+    box-shadow: inset 0 0 0 0.5px var(--ah-danger-soft);
   }
   .token {
-    background: var(--ah-surface-2);
-    border: 1px solid var(--ah-border);
+    background: var(--ah-glass-soft);
+    box-shadow: inset 0 0 0 0.5px var(--ah-rim), inset 0 4px 10px var(--ah-field-inner);
+    border: none;
     color: var(--ah-text);
     border-radius: var(--ah-radius-sm);
     padding: 6px 10px;
@@ -159,8 +171,9 @@ export const base = `
   .theme-toggle {
     padding: 4px 12px;
     border-radius: var(--ah-radius-pill);
-    background: var(--ah-surface-2);
-    border: 1px solid var(--ah-border);
+    background: var(--ah-glass);
+    box-shadow: inset 0 0 0 0.5px var(--ah-rim), inset 0 1px 1px var(--ah-shine);
+    border: none;
     color: var(--ah-text-muted);
     font-size: 12px;
     cursor: pointer;
@@ -171,12 +184,13 @@ export const base = `
     justify-content: center;
     gap: 6px;
     /* 点击微交互：悬停变色 + 按下回缩，过渡柔和 */
-    transition: color 0.18s ease, border-color 0.18s ease, transform 0.12s ease,
+    transition: color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease,
       background 0.18s ease;
   }
   .theme-toggle:hover {
     color: var(--ah-text);
-    border-color: var(--ah-accent);
+    background: var(--ah-glass-active);
+    box-shadow: inset 0 0 0 0.5px var(--ah-rim-strong), inset 0 1px 1px var(--ah-shine);
   }
   .theme-toggle:active {
     transform: scale(0.92);
@@ -226,10 +240,13 @@ export const base = `
     color: var(--ah-text);
     overflow: hidden;
   }
+  /* Glisse 侧栏：半透明玻璃板 + 背后模糊 + 右缘细分隔；主区内容滑过时透出玻璃质感 */
   .sidebar {
     flex: 0 0 240px;
     width: 240px;
-    background: var(--ah-surface-1);
+    background: var(--ah-glass-strong);
+    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
     border-right: 1px solid var(--ah-border);
     /* 顶内边距为 0：那 20px 挪到 .brand 自身（见上），否则粘性品牌行会被
        夹在 20px 处，滚动时导航项从品牌行上方穿透。 */
@@ -298,9 +315,10 @@ export const base = `
     font-size: 14px;
     font-family: inherit;
     position: relative;
+    transition: background 0.15s ease, color 0.15s ease;
   }
   .nav-item:hover {
-    background: var(--ah-surface-2);
+    background: var(--ah-hover);
     color: var(--ah-text);
   }
   .nav-item.active {
@@ -435,6 +453,8 @@ export const base = `
     display: flex;
     flex-direction: column;
   }
+  /* Glisse 页面卡片：细描边 + 大圆角 + 柔和投影；玻璃高光只给 chrome 层，
+     内容卡片保持不透明底色以保证长文可读性（与 Glisse 文档页卡片一致）。 */
   section {
     background: var(--ah-surface-1);
     border: 1px solid var(--ah-border);
@@ -444,7 +464,7 @@ export const base = `
   }
 
   .card {
-    background: var(--ah-surface-1);
+    background: var(--ah-surface-2);
     border: 1px solid var(--ah-border);
     border-radius: var(--ah-radius-md);
     padding: 16px 18px;
@@ -456,10 +476,14 @@ export const base = `
     margin: 0 0 12px;
     font-family: var(--ah-font-display);
     font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
   h3 {
     margin: 16px 0 8px;
     font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--ah-text-muted);
   }
   .grid {
@@ -492,28 +516,34 @@ export const base = `
   label.grow {
     flex: 1;
   }
+  /* Glisse 输入场：半透明玻璃 + 顶部内凹阴影（--lg-field-inner）+ 0.5px 外描边 */
   input,
   select,
   textarea {
-    background: var(--ah-surface-2);
-    border: 1px solid var(--ah-border);
+    background: var(--ah-glass-soft);
+    border: 1px solid var(--ah-rim);
     color: var(--ah-text);
     border-radius: var(--ah-radius-sm);
     padding: 7px 10px;
     font-size: 13px;
     font-family: inherit;
+    box-shadow: inset 0 4px 10px var(--ah-field-inner);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease,
+      background 0.15s ease;
   }
   /* 聚焦态统一为主题蓝（--ah-accent），替代浏览器默认的白色 focus 描边 */
   input:focus,
   select:focus,
   textarea:focus {
     outline: none;
+    background: var(--ah-glass-active);
     border-color: var(--ah-accent);
     box-shadow: 0 0 0 3px var(--ah-accent-soft);
   }
   textarea {
     resize: vertical;
   }
+  /* Glisse 按钮：胶囊形玻璃；主按钮为 accent 实底 + 柔和投影，悬停轻提亮 */
   button {
     background: var(--ah-accent);
     color: #fff;
@@ -524,26 +554,48 @@ export const base = `
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
+    box-shadow: 0 1px 3px var(--ah-drop);
+    transition: filter 0.15s ease, transform 0.12s ease,
+      box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  button:hover:not(:disabled) {
+    filter: brightness(1.1);
+    box-shadow: 0 2px 8px var(--ah-drop);
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.97);
   }
   button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
+  /* 次级（ghost）按钮：玻璃填充 + 0.5px 内描边 + 顶部高光；悬停切换到加深的玻璃 */
   button.ghost {
-    background: var(--ah-surface-2);
-    border: 1px solid var(--ah-border);
+    background: var(--ah-glass);
+    box-shadow: inset 0 0 0 0.5px var(--ah-rim), inset 0 1px 1px var(--ah-shine);
     color: var(--ah-text-muted);
     border-radius: var(--ah-radius-pill);
     font-weight: 500;
   }
-  button.ghost:hover {
+  button.ghost:hover:not(:disabled) {
+    background: var(--ah-glass-active);
+    box-shadow: inset 0 0 0 0.5px var(--ah-rim-strong), inset 0 1px 1px var(--ah-shine);
     color: var(--ah-text);
-    border-color: var(--ah-accent);
+    filter: none;
+  }
+  button.ghost:active:not(:disabled) {
+    background: var(--ah-glass-active);
   }
   button.danger {
     background: var(--ah-danger-soft);
     color: var(--ah-danger);
     border-radius: var(--ah-radius-sm);
+    box-shadow: inset 0 0 0 0.5px var(--ah-danger-soft);
+  }
+  button.danger:hover:not(:disabled) {
+    background: var(--ah-danger-soft);
+    color: var(--ah-danger);
+    filter: none;
   }
   .muted {
     color: var(--ah-text-muted);

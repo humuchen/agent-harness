@@ -315,11 +315,13 @@
   }
   .panel {
     width: min(calc(100vw - 32px), 420px);
-    background: var(--ah-surface-1);
+    background: var(--ah-glass-strong);
+    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
     color: var(--ah-text);
-    border: 1px solid var(--ah-border);
+    border: 1px solid var(--ah-rim);
     border-radius: var(--ah-radius-lg);
-    box-shadow: var(--ah-shadow);
+    box-shadow: var(--ah-shadow-modal);
     overflow: hidden;
     animation: ahpd-pop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
   }

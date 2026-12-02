@@ -22,7 +22,7 @@ export const insights = `
       width: 3px;
       height: 12px;
       border-radius: 2px;
-      background: var(--ah-accent, #2997ff);
+      background: var(--ah-accent);
     }
     .ins-grid {
       display: grid;
@@ -76,7 +76,7 @@ export const insights = `
     .ins-bd-title {
       font-size: 11px;
       font-weight: 600;
-      color: var(--ah-accent, #2997ff);
+      color: var(--ah-accent);
       margin-bottom: 8px;
     }
     /* 「估算」角标：提示 Token 拆解四项占比是启发式估算而非 provider 真实分项计数。 */
@@ -125,24 +125,24 @@ export const insights = `
       border-radius: 4px;
       background: linear-gradient(
         90deg,
-        var(--ah-accent, #2997ff),
-        color-mix(in srgb, var(--ah-accent, #2997ff) 55%, #34c759)
+        var(--ah-accent),
+        color-mix(in srgb, var(--ah-accent) 55%, var(--ah-success))
       );
       transition: width 0.35s ease;
     }
     .ins-ret-title {
       font-size: 11px;
       font-weight: 600;
-      color: var(--ah-success, #34c759);
+      color: var(--ah-success);
       margin-bottom: 6px;
     }
     .ins-ret-card {
       border: 1px solid var(--ah-border);
-      border-left: 3px solid var(--ah-success, #34c759);
+      border-left: 3px solid var(--ah-success);
       border-radius: 8px;
       background: color-mix(
         in srgb,
-        var(--ah-success, #34c759) 6%,
+        var(--ah-success) 6%,
         var(--ah-surface-1)
       );
       padding: 8px 10px;
@@ -172,7 +172,7 @@ export const insights = `
       content: '▸';
       font-size: 10px;
       line-height: 1;
-      color: var(--ah-success, #34c759);
+      color: var(--ah-success);
       transition: transform 0.15s ease;
     }
     .ins-ret-fold[open] > summary::before {

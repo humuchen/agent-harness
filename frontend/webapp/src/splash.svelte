@@ -55,12 +55,12 @@
   .logo {
     width: 72px;
     height: 72px;
-    fill: var(--ah-accent, #2997ff);
+    fill: var(--ah-accent);
     filter: drop-shadow(
-        0 0 10px color-mix(in srgb, var(--ah-accent, #2997ff) 60%, transparent)
+        0 0 10px color-mix(in srgb, var(--ah-accent) 60%, transparent)
       )
       drop-shadow(
-        0 0 22px color-mix(in srgb, var(--ah-accent, #2997ff) 35%, transparent)
+        0 0 22px color-mix(in srgb, var(--ah-accent) 35%, transparent)
       );
     animation: ah-splash-pulse 1.8s ease-in-out infinite;
   }
