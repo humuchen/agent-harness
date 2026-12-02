@@ -266,9 +266,9 @@
     max-width: calc(100vw - 24px);
     max-height: min(320px, 60vh);
     overflow-y: auto;
-    background: var(--ah-glass-strong);
-    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
-    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    background: var(--lg-surface, var(--ah-glass-strong));
+    -webkit-backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
+    backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
     border: 1px solid var(--ah-rim);
     border-radius: var(--ah-radius-lg, 12px);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);

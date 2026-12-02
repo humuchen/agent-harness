@@ -54,7 +54,7 @@ export const base = `
     align-items: center;
     gap: 16px;
     padding: 12px 20px;
-    background: var(--ah-glass-strong);
+    background: var(--lg-surface, var(--ah-glass-strong));
     -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
     backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
     border-bottom: 1px solid var(--ah-border);
@@ -79,7 +79,7 @@ export const base = `
     position: sticky;
     top: 0;
     z-index: 3;
-    background: var(--ah-glass-strong);
+    background: var(--lg-surface, var(--ah-glass-strong));
     -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
     backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
     padding: 20px 0 0;
@@ -244,7 +244,7 @@ export const base = `
   .sidebar {
     flex: 0 0 240px;
     width: 240px;
-    background: var(--ah-glass-strong);
+    background: var(--lg-surface, var(--ah-glass-strong));
     -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
     backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
     border-right: 1px solid var(--ah-border);
@@ -516,86 +516,126 @@ export const base = `
   label.grow {
     flex: 1;
   }
-  /* Glisse 输入场：半透明玻璃 + 顶部内凹阴影（--lg-field-inner）+ 0.5px 外描边 */
+  /* ── 表单控件：glisse 官方规格 ─────────────────────────────────────
+     glisse styles.css（main.ts 全局注入）提供 --lg-* 主题变量
+     （随 :root[data-theme] 切换）。此处把官方 .lg-input 的控件配方
+     应用到原生 input/select/textarea —— 与 React 桥组件
+     （GlComp → glisse.Input 等）共用同一套变量，视觉完全同源。 */
   input,
   select,
   textarea {
-    background: var(--ah-glass-soft);
-    border: 1px solid var(--ah-rim);
-    color: var(--ah-text);
-    border-radius: var(--ah-radius-sm);
-    padding: 7px 10px;
-    font-size: 13px;
-    font-family: inherit;
-    box-shadow: inset 0 4px 10px var(--ah-field-inner);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease,
-      background 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    height: var(--lg-control-size, 32px);
+    padding: 0 var(--lg-control-pad, 14px);
+    border: 0;
+    border-radius: calc(var(--lg-control-size, 32px) / 2);
+    background-color: var(--lg-field-glass, rgb(252 252 252 / 0.5));
+    color: var(--lg-foreground, var(--ah-text));
+    font: inherit;
+    font-size: var(--lg-control-font, 13px);
+    /* 官方 field 玻璃：顶部内凹 + 0.5px 外描边 + 两侧收边 + 落影 */
+    box-shadow:
+      inset 0 4px 10px var(--lg-field-inner, rgb(0 0 0 / 0.06)),
+      0 0 0 0.5px var(--lg-field-outline, rgb(0 0 0 / 0.09)),
+      1.5px 0 0 -0.5px var(--lg-field-shade, rgb(0 0 0 / 0.05)),
+      -1.5px 0 0 -0.5px var(--lg-field-shade, rgb(0 0 0 / 0.05)),
+      0 1px 3px var(--lg-drop, rgb(0 0 0 / 0.06));
+    -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) brightness(var(--lg-gain, 1))
+      saturate(var(--lg-field-saturate, 1.1));
+    backdrop-filter: blur(var(--lg-blur, 3px)) brightness(var(--lg-gain, 1))
+      saturate(var(--lg-field-saturate, 1.1));
+    outline: none;
+    transition: background-color 200ms ease, box-shadow 200ms ease;
   }
-  /* 聚焦态统一为主题蓝（--ah-accent），替代浏览器默认的白色 focus 描边 */
+  textarea {
+    height: auto;
+    min-height: calc(var(--lg-control-size, 32px) * 1.75);
+    padding: 8px 12px;
+    border-radius: var(--ah-radius-md);
+    resize: vertical;
+    line-height: 1.55;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--lg-muted, var(--ah-text-muted));
+  }
+  /* 官方聚焦环（--lg-ring）+ 激活玻璃 */
   input:focus,
   select:focus,
   textarea:focus {
-    outline: none;
-    background: var(--ah-glass-active);
-    border-color: var(--ah-accent);
-    box-shadow: 0 0 0 3px var(--ah-accent-soft);
+    background-color: var(--lg-field-glass-active, rgb(236 236 240 / 0.8));
+    box-shadow:
+      inset 0 4px 10px var(--lg-field-inner, rgb(0 0 0 / 0.06)),
+      0 0 0 0.5px var(--lg-field-outline, rgb(0 0 0 / 0.09)),
+      0 0 0 2px color-mix(in srgb, var(--lg-fill, #0088ff) 55%, transparent),
+      0 1px 3px var(--lg-drop, rgb(0 0 0 / 0.06));
   }
-  textarea {
-    resize: vertical;
-  }
-  /* Glisse 按钮：胶囊形玻璃；主按钮为 accent 实底 + 柔和投影，悬停轻提亮 */
-  button {
-    background: var(--ah-accent);
-    color: #fff;
-    border: none;
-    border-radius: var(--ah-radius-pill);
-    padding: 8px 18px;
-    font-size: 13px;
-    font-weight: 600;
+  select {
     cursor: pointer;
-    font-family: inherit;
-    box-shadow: 0 1px 3px var(--ah-drop);
-    transition: filter 0.15s ease, transform 0.12s ease,
-      box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  /* ── 按钮：glisse 官方规格 ────────────────────────────────────────
+     默认 button = 官方 filled 变体（主操作，--lg-fill 蓝底白字）；
+     button.ghost = 官方默认玻璃变体（field glass + rim）；
+     button.danger = 官方 destructive（红玻璃白字）。 */
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: var(--lg-control-size, 32px);
+    padding: 0 var(--lg-control-pad, 14px);
+    border: 0;
+    border-radius: calc(var(--lg-control-size, 32px) / 2);
+    font: inherit;
+    font-size: var(--lg-control-font, 13px);
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color 200ms ease, color 200ms ease;
+    color: #fff;
+    background-color: var(--lg-tint, var(--lg-fill, #0088ff));
+    box-shadow: 0 1px 3px var(--lg-drop, rgb(0 0 0 / 0.06));
   }
   button:hover:not(:disabled) {
-    filter: brightness(1.1);
-    box-shadow: 0 2px 8px var(--ah-drop);
+    background-color: color-mix(in srgb, var(--lg-tint, var(--lg-fill, #0088ff)) 86%, var(--lg-foreground, #000) 6%);
   }
   button:active:not(:disabled) {
-    transform: scale(0.97);
+    filter: brightness(0.94);
   }
   button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    opacity: 0.35;
+    cursor: default;
   }
-  /* 次级（ghost）按钮：玻璃填充 + 0.5px 内描边 + 顶部高光；悬停切换到加深的玻璃 */
+  /* 次级（ghost）按钮：官方 field 玻璃变体 */
   button.ghost {
-    background: var(--ah-glass);
-    box-shadow: inset 0 0 0 0.5px var(--ah-rim), inset 0 1px 1px var(--ah-shine);
-    color: var(--ah-text-muted);
-    border-radius: var(--ah-radius-pill);
-    font-weight: 500;
+    color: var(--lg-foreground, var(--ah-text));
+    background-color: var(--lg-field-glass, rgb(252 252 252 / 0.5));
+    box-shadow:
+      inset 0 4px 10px var(--lg-field-inner, rgb(0 0 0 / 0.06)),
+      0 0 0 0.5px var(--lg-field-outline, rgb(0 0 0 / 0.09)),
+      0 1px 3px var(--lg-drop, rgb(0 0 0 / 0.06));
   }
   button.ghost:hover:not(:disabled) {
-    background: var(--ah-glass-active);
-    box-shadow: inset 0 0 0 0.5px var(--ah-rim-strong), inset 0 1px 1px var(--ah-shine);
-    color: var(--ah-text);
-    filter: none;
+    background-color: var(--lg-field-glass-active, rgb(236 236 240 / 0.8));
+    color: var(--lg-foreground, var(--ah-text));
   }
-  button.ghost:active:not(:disabled) {
-    background: var(--ah-glass-active);
-  }
+  /* 危险操作：官方 destructive 红玻璃 */
   button.danger {
-    background: var(--ah-danger-soft);
-    color: var(--ah-danger);
-    border-radius: var(--ah-radius-sm);
-    box-shadow: inset 0 0 0 0.5px var(--ah-danger-soft);
+    color: #fff;
+    background-color: color-mix(in srgb, var(--lg-destructive, #ff383c) 82%, transparent);
+    box-shadow:
+      inset 0 0 0 0.5px color-mix(in srgb, var(--lg-destructive, #ff383c) 45%, transparent),
+      0 1px 3px var(--lg-drop, rgb(0 0 0 / 0.06));
   }
   button.danger:hover:not(:disabled) {
-    background: var(--ah-danger-soft);
-    color: var(--ah-danger);
-    filter: none;
+    background-color: var(--lg-destructive, #ff383c);
   }
   .muted {
     color: var(--ah-text-muted);

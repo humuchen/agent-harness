@@ -13,6 +13,10 @@
  */
 import { mount, unmount } from 'svelte';
 import '@humuchen/mac-ui';
+/* glisse（Liquid Glass for React）官方样式：--lg-* 令牌随 :root[data-theme]
+   切换（与本项目 data-theme=dark|light 完全同源），组件类名 .lg-* 由
+   React 桥接组件（src/bridge/*）消费。 */
+import 'glisse/styles.css';
 
 import { initTheme, initBrand } from './theme/tokens';
 import { installGlobalStyles } from './styles-global';

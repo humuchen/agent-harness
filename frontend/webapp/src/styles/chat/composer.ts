@@ -20,9 +20,9 @@ export const composer = `
     position: relative;
     border: 1px solid var(--ah-rim);
     border-radius: 18px;
-    background: var(--ah-glass-strong);
-    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
-    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    background: var(--lg-surface, var(--ah-glass-strong));
+    -webkit-backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
+    backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
     box-shadow: inset 0 1px 1px var(--ah-shine), 0 10px 30px rgba(0, 0, 0, 0.22),
       0 4px 12px rgba(0, 0, 0, 0.12);
     transition: box-shadow 0.2s ease, border-color 0.2s ease;

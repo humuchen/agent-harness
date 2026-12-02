@@ -750,7 +750,11 @@
     font-family: var(--ah-font-sans);
     cursor: pointer;
     border-radius: var(--ah-radius-md);
-    border: 1px solid var(--ah-border);
+    border: none;
+    background-color: var(--lg-field-glass, transparent);
+    box-shadow:
+      inset 0 0 0 0.5px var(--lg-field-outline, rgb(0 0 0 / 0.09)),
+      0 1px 3px var(--lg-drop, rgb(0 0 0 / 0.06));
     transition: background 120ms ease, border-color 120ms ease,
       color 120ms ease;
   }

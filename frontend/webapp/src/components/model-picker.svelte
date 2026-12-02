@@ -1101,9 +1101,9 @@
     right: 12px;
     width: min(92vw, 300px);
     max-height: min(70vh, 460px);
-    background: var(--ah-glass-strong);
-    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
-    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    background: var(--lg-surface, var(--ah-glass-strong));
+    -webkit-backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
+    backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
     border: 1px solid var(--ah-rim);
     border-radius: 14px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
@@ -1269,7 +1269,11 @@
     font-family: var(--ah-font-sans);
     cursor: pointer;
     border-radius: var(--ah-radius-md);
-    border: 1px solid var(--ah-border);
+    border: none;
+    background-color: var(--lg-field-glass, transparent);
+    box-shadow:
+      inset 0 0 0 0.5px var(--lg-field-outline, rgb(0 0 0 / 0.09)),
+      0 1px 3px var(--lg-drop, rgb(0 0 0 / 0.06));
     transition: background 120ms ease, border-color 120ms ease,
       color 120ms ease;
   }

@@ -182,7 +182,10 @@ export const responsive = `
       z-index: 30;
     }
 
-    /* ── 移动端底栏 Tab（方案 A）── 仅 ≤760px 显示 ── */
+    /* ── 移动端底栏 Tab（方案 A）── 仅 ≤760px 显示 ──
+       内容为 glisse TabBar（React 真组件，自带玻璃浮条 + 弹簧选中）。
+       本容器只承担 fixed 定位与 safe-area 高度占位（--ah-tabbar-h 的
+       引用源），不再自绘背景 —— 玻璃观感由 TabBar 自身提供。 */
     .mobile-tabbar {
       position: fixed;
       left: 0;
@@ -193,20 +196,9 @@ export const responsive = `
       align-items: center;
       justify-content: space-around;
       gap: 4px;
-      /* box-sizing 必须显式声明：项目没有全局 *{box-sizing:border-box}，
-         content-box 下 height(48px+safe) 之外还要再叠加 padding(4 + 4+safe)
-         与 1px 上边框 → 底栏实际总高 = 57px + 2×safe。
-         在带手势条的大屏机型（safe-area-inset-bottom≈34px）上高达 125px，
-         而内容区只预留了 64px+safe = 98px，底部 27px 被底栏盖住
-         —— 即「大屏手机工作台最近会话展示不全」的成因（小屏 safe=0 时
-         57px < 64px 恰好不越界，故只在手机模拟器的大尺寸机型复现）。 */
       box-sizing: border-box;
       height: var(--ah-tabbar-h, calc(48px + env(safe-area-inset-bottom, 0px)));
       padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
-      background: var(--ah-glass-strong);
-      -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
-      backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
-      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
     }
     .m-tab {
       flex: 1 1 0;

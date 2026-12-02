@@ -585,9 +585,9 @@
     max-width: calc(100vw - 28px);
     /* absolute 同样是「已定位祖先」，故 .sec 的 offsetTop 以本元素为基准，
        scrollTop 定位可直接用 —— 不要再写 position:relative 覆盖掉绝对定位。 */
-    background: var(--ah-glass-strong);
-    -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
-    backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+    background: var(--lg-surface, var(--ah-glass-strong));
+    -webkit-backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
+    backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
     border: 1px solid var(--ah-rim);
     border-radius: var(--ah-radius-lg, 16px);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);

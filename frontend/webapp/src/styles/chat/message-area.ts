@@ -188,9 +188,9 @@ export const messageArea = `
       padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid var(--ah-rim);
-      background: var(--ah-glass-strong);
-      -webkit-backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
-      backdrop-filter: blur(var(--ah-blur-strong)) var(--ah-blur-saturate);
+      background: var(--lg-surface, var(--ah-glass-strong));
+      -webkit-backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
+      backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
       animation: ctx-in 0.16s ease;
     }
