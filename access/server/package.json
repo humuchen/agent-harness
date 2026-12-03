@@ -1,5 +1,5 @@
 {
-  "name": "@agent-harness/server",
+  "name": "@agent-harness/access/server",
   "version": "1.0.0",
   "private": true,
   "description": "HTTP+SSE server / dashboard for @agent-harness/core (deploys the agent harness and hosts the webapp).",

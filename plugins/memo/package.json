@@ -1,5 +1,5 @@
 {
-  "name": "@agent-harness/memo",
+  "name": "@agent-harness/plugins/memo",
   "version": "0.1.0",
   "private": true,
   "description": "备忘助手插件：备忘录/笔记的记录、检索与删除，非侵入式接入 agent-harness（技能落地执行样例）。",
