@@ -122,8 +122,175 @@ export function scopeCss(css: string, scope: string): string {
 }
 
 /** 文档级全局 CSS：sharedStyles 全局注入 + chatStyles 作用域化到 .chat-root。 */
+/* ── glisse 壳层适配（React 树规则，Svelte scoped 会剔除 → 必须走全局注入）─────
+   壳布局类（.shell、.ah-c、.chat-mode）与 React 渲染组件的类（.menu-btn、
+   .topbar-refresh、.gl-nav 系、.ah-brand 系）经 JS 字符串传入，Svelte 无法静态
+   关联 → 曾放在 app.svelte 的 style 块中被 unused-CSS 剔除，现注入全局。 */
+const SHELL_CSS = `
+  /* 面板显隐：根元素 hidden 属性（原 :host([hidden]) 语义，全局属性选择器）。 */
+  .content [hidden] {
+    display: none !important;
+  }
+
+  /* ── glisse 壳层适配 ──────────────────────────────────────────────
+     壳布局类（.shell/.ah-c/.chat-mode）与 React 渲染组件的类
+     （.menu-btn/.topbar-refresh/.gl-nav-*）都经 JS 字符串传入，
+     Svelte 无法静态关联 → 一律 :global 作用。 */
+  /* 手势壳：仅承载触摸手势，不参与布局（布局由 glisse SidebarProvider 接管）。 */
+  .shell-gestures {
+    display: contents;
+  }
+  /* glisse wrapper 默认 min-height:100svh；应用壳锁定视口高度，内容自滚动
+     （与原 .shell 约束一致）。移动端自然滚动见下方媒体块。 */
+  .shell > .lg-sidebar-wrapper {
+    height: 100%;
+    min-height: 0;
+  }
+  /* slotHost 是搬进 inset 的裸 div —— contents 化，让 .main 直接参与
+     inset 的纵向 flex（topbar/content/tabbar 高度链不断）。 */
+  .lg-sidebar-inset > .gl-slot-host {
+    display: contents;
+  }
+  /* 品牌行（SidebarHeader 内）：logo + 产品名 + 折叠触发器。 */
+  .ah-brand .ah-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    min-width: 0;
+  }
+  .ah-brand-logo svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+    flex: none;
+    color: var(--ah-text);
+  }
+  .ah-brand-text {
+    font-family: var(--ah-font-display);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    min-width: 0;
+  }
+  /* 导航行：状态驱动单类渲染（rail → glyph，展开/移动 → label），display !important
+     压制官方 menu-button 对直接子 span 的 display:block 通用规则。 */
+  .shell .gl-nav-glyph {
+    display: inline-block !important;
+    width: 1.4em;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .shell .gl-nav-label {
+    display: inline !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* 移动 overlay（全宽抽屉）：无论 data-state，一律显示 label。 */
+  .shell .lg-sidebar[data-mobile] .gl-nav-glyph {
+    display: none !important;
+  }
+  .shell .lg-sidebar[data-mobile] .gl-nav-label {
+    display: inline !important;
+  }
+
+  /* 顶栏菜单 / 刷新按钮（glisse Button，React 渲染）。
+     显隐沿用原规则：menu-btn 移动端显示；topbar-refresh 移动端显示。 */
+  .menu-btn {
+    flex: none;
+    width: 34px;
+    height: 34px;
+  }
+  .topbar-refresh {
+    width: 34px;
+    height: 34px;
+  }
+  .topbar-refresh svg,
+  .topbar-refresh .gl-html-icon svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+  .topbar-refresh.spinning svg {
+    animation: ptr-spin 0.7s linear infinite;
+  }
+  @keyframes ptr-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (min-width: 761px) {
+    .topbar-refresh {
+      display: none;
+    }
+  }
+
+  /* 桌面端视口锁定（原 desktopShellCss，现作用于 glisse provider 根）。 */
+  @media (min-width: 761px) and (min-height: 761px) {
+    .shell.ah-c {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+  }
+
+  /* 移动端顶层壳覆盖（原 mobileShellCss）。 */
+  @media (max-width: 760px), (orientation: landscape) and (max-height: 760px) {
+    .shell.ah-c {
+      /* 底部固定栏高度：单一来源，供 .content 底部留白引用。 */
+      --ah-tabbar-h: calc(48px + env(safe-area-inset-bottom, 0px));
+      height: auto;
+      min-height: 100dvh;
+      overflow: visible;
+    }
+  }
+
+  /* 对话 Tab 外壳锁定（原 chatShellCss）。 */
+  @media (max-width: 900px), (orientation: landscape) and (max-height: 760px) {
+    .shell.chat-mode {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: row;
+      overflow: hidden;
+    }
+    .shell.chat-mode .main {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    .shell.chat-mode .topbar {
+      display: none;
+    }
+    .shell.chat-mode .content {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      /* 固定底栏 Tab 总高 = 48px + safe-area；chat height:100% 占满
+         content-box，composer 落在 content-box 底部。要让输入框与底栏之间
+         有 ~16px 呼吸距离 → 留白 = 48px（与共享样式 .content 一致）。 */
+      padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+    }
+    .shell.chat-mode .mobile-tabbar {
+      display: none;
+    }
+  }
+`;
+
 export const GLOBAL_CSS: string = [
   sharedStyles,
+  SHELL_CSS,
   scopeCss(chatStyles.join('\n'), CHAT_SCOPE)
 ].join('\n');
 

@@ -43,7 +43,12 @@
      侧栏导航 → Sidebar 全家桶；顶栏按钮 → Button；移动底栏 → TabBar。
      Svelte 侧经 src/bridge/* 桥接（无 JSX、零 vite 配置改动）。 */
   import * as glisse from 'glisse';
-  import { createElement, type ReactElement, type ReactNode } from 'react';
+  import {
+    createElement,
+    useEffect,
+    type ReactElement,
+    type ReactNode
+  } from 'react';
   import GlHost from './bridge/gl-host.svelte';
   import GlComp from './bridge/gl-comp.svelte';
   import { icon, ICONS } from './bridge/gl-utils';
@@ -299,6 +304,12 @@
     window.addEventListener(APP_EVENTS.runStop, onRunStop);
     // History 路由：浏览器后退 / 前进时从 pathname 恢复 Tab。
     window.addEventListener('popstate', onPopState);
+    // 移动抽屉镜像：React 侧 DrawerBridge（官方 openMobile）开合后回传，
+    // 驱动 body 滚动锁与镜像 state（navRow 的 rail 判定）。
+    window.addEventListener(
+      'ah:mobile-drawer',
+      onMobileDrawer as EventListener
+    );
     // 移动端 Deep Link（piagent://chat/:sessionId 等，由原生壳转成 ah:deeplink）。
     window.addEventListener(APP_EVENTS.deeplink, onDeepLink as EventListener);
     // 移动端下拉刷新控制器：此时 .content / .main 已稳定存在。
@@ -317,6 +328,7 @@
     ptr?.detach();
     ptr = undefined;
     window.removeEventListener('popstate', onPopState);
+    window.removeEventListener('ah:mobile-drawer', onMobileDrawer as EventListener);
     window.removeEventListener(APP_EVENTS.deeplink, onDeepLink as EventListener);
     window.removeEventListener('ah-plugins-changed', onPluginsChanged as EventListener);
     window.removeEventListener('ah-reminder-unread', onReminderUnread as EventListener);
@@ -589,14 +601,18 @@
     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(sidebarCollapsed));
   }
 
+  /** 打开/关闭移动抽屉：官方 openMobile 是 provider 内部 state → 经事件桥驱动。 */
   function onToggleDrawer() {
-    drawerOpen = !drawerOpen;
-    syncBodyScroll();
+    window.dispatchEvent(new CustomEvent('ah:drawer-toggle'));
   }
 
   function closeDrawer() {
-    if (!drawerOpen) return;
-    drawerOpen = false;
+    window.dispatchEvent(new CustomEvent('ah:drawer-close'));
+  }
+
+  /** React 侧移动抽屉开合的镜像同步（DrawerBridge 回传）。 */
+  function onMobileDrawer(e: CustomEvent<{ open: boolean }>): void {
+    drawerOpen = e.detail.open;
     syncBodyScroll();
   }
 
@@ -711,12 +727,47 @@
     return null;
   }
 
-  /** 收起态（图标轨）行的字形 + 展开态行标签的复合行内容。 */
-  function navRowChildren(glyph: string, label: string): ReactNode[] {
-    return [
-      createElement('span', { className: 'gl-nav-glyph' }, glyph),
-      createElement('span', { className: 'gl-nav-label' }, label)
-    ];
+  /**
+   * 移动抽屉事件桥：官方 SidebarProvider 的 openMobile 是内部 state（不收 props），
+   * Svelte 侧手势/菜单通过 window 事件驱动它；其开合变化再经 ah:mobile-drawer
+   * 事件回传 Svelte（驱动 body 滚动锁与镜像 state）。须挂在 provider 的
+   * React 子树内（useSidebar 读 context）。
+   */
+  function DrawerBridge() {
+    const sb = glisse.useSidebar();
+    useEffect(() => {
+      const toggle = () => sb.setOpenMobile(!sb.openMobile);
+      const close = () => sb.setOpenMobile(false);
+      const sync = () =>
+        window.dispatchEvent(
+          new CustomEvent('ah:mobile-drawer', {
+            detail: { open: sb.openMobile }
+          })
+        );
+      window.addEventListener('ah:drawer-toggle', toggle);
+      window.addEventListener('ah:drawer-close', close);
+      sync();
+      return () => {
+        window.removeEventListener('ah:drawer-toggle', toggle);
+        window.removeEventListener('ah:drawer-close', close);
+      };
+    });
+    return null;
+  }
+
+  /**
+   * 行内容按壳层状态渲染单一元素：收起图标轨 → glyph（短标）；
+   * 展开态 / 移动抽屉 → label（完整名）。状态由 Svelte 持有（sidebarCollapsed/
+   * drawerOpen），JS 直接决定渲染形态，不依赖 CSS 双态切换（跨 React/Svelte
+   * 样式表的优先级竞争在真实浏览器中不可控）。
+   */
+  function navRow(glyph: string, label: string): ReactNode {
+    const rail = sidebarCollapsed && !drawerOpen;
+    return createElement(
+      'span',
+      { className: rail ? 'gl-nav-glyph' : 'gl-nav-label' },
+      rail ? glyph : label
+    );
   }
 
   /** 侧栏 React 子树：品牌行 + 分组导航 + 插件导航 + 底部（主题/我的）。 */
@@ -755,12 +806,12 @@
                   value: t.id,
                   tooltip: t.label,
                   title: t.label,
-                  onclick: () => {
+                  onClick: () => {
                     setTab(t.id);
                     closeDrawer();
                   }
                 },
-                ...navRowChildren(t.short, t.label)
+                navRow(t.short, t.label)
               )
             )
           )
@@ -780,9 +831,9 @@
             value: t.id,
             tooltip: t.label,
             title: unread > 0 ? `${t.label}（${unread} 条未读提醒）` : t.label,
-            onclick: () => openPluginTab(t.id)
+            onClick: () => openPluginTab(t.id)
           },
-          ...navRowChildren(t.short, t.label)
+          navRow(t.short, t.label)
         ),
         unread > 0
           ? createElement(
@@ -796,16 +847,16 @@
 
     return createElement(
       Sidebar,
-      {
-        collapsible: 'icon' as const,
-        value: tab,
-        onValueChange: (v: string) => {
-          if (v) {
-            setTab(v);
-            closeDrawer();
+        {
+          collapsible: 'icon' as const,
+          value: tab,
+          onValueChange: (v: string) => {
+            if (v) {
+              setTab(v);
+              closeDrawer();
+            }
           }
-        }
-      },
+        },
       createElement(
         SidebarHeader,
         { className: 'ah-brand' },
@@ -848,10 +899,10 @@
             createElement(
               SidebarMenuButton,
               {
-                onclick: onToggleTheme,
+                onClick: onToggleTheme,
                 title: theme === 'dark' ? '切换亮色主题' : '切换暗色主题'
               },
-              ...navRowChildren(theme === 'dark' ? '☾' : '☀', theme === 'dark' ? '暗色主题' : '亮色主题')
+              navRow(theme === 'dark' ? '☾' : '☀', theme === 'dark' ? '暗色主题' : '亮色主题')
             )
           ),
           createElement(
@@ -862,12 +913,12 @@
               {
                 value: 'me',
                 tooltip: '我的',
-                onclick: () => {
+                onClick: () => {
                   setTab('me');
                   closeDrawer();
                 }
               },
-              ...navRowChildren('我', '我的')
+              navRow('我', '我的')
             )
           )
         )
@@ -881,11 +932,7 @@
     onOpenChange: (o: boolean) => {
       if (o === sidebarCollapsed) onToggleSidebar();
     },
-    breakpoint: 768,
-    openMobile: drawerOpen,
-    setOpenMobile: (o: boolean) => {
-      drawerOpen = o;
-    }
+    breakpoint: 768
   });
 
   /** 顶栏按钮 props（menu / refresh）。 */
@@ -894,7 +941,7 @@
     icon: icon(ICONS.menu),
     'aria-label': '打开导航',
     title: '打开导航',
-    onclick: () => onToggleDrawer(),
+    onClick: () => onToggleDrawer(),
     className: 'menu-btn'
   };
   const refreshBtnProps = $derived({
@@ -902,7 +949,7 @@
     icon: icon(ICONS.refresh),
     'aria-label': '刷新当前页',
     title: '刷新当前页',
-    onclick: () => void onTopbarRefresh(),
+    onClick: () => void onTopbarRefresh(),
     className: `topbar-refresh${pageRefreshing ? ' spinning' : ''}`
   });
 
@@ -931,7 +978,8 @@
   <GlHost
     comp={glisse.SidebarProvider}
     rest={providerProps}
-    prepend={[sidebarTree]}
+    prepend={[createElement(DrawerBridge), sidebarTree]}
+    slotClass="lg-sidebar-inset main"
     class={`shell ah-c${tab === 'chat' ? ' chat-mode' : ''}`}
   >
     <!-- glisse Sidebar 的 React 子树由 prepend 承载（见 script buildSidebarTree）；
@@ -1053,128 +1101,8 @@
     display: none !important;
   }
 
-  /* ── glisse 壳层适配 ──────────────────────────────────────────────
-     壳布局类（.shell/.ah-c/.chat-mode）与 React 渲染组件的类
-     （.menu-btn/.topbar-refresh/.gl-nav-*）都经 JS 字符串传入，
-     Svelte 无法静态关联 → 一律 :global 作用。 */
-  /* 手势壳：仅承载触摸手势，不参与布局（布局由 glisse SidebarProvider 接管）。 */
-  :global(.shell-gestures) {
-    display: contents;
-  }
-  /* glisse wrapper 默认 min-height:100svh；应用壳锁定视口高度，内容自滚动
-     （与原 .shell 约束一致）。移动端自然滚动见下方媒体块。 */
-  :global(.shell > .lg-sidebar-wrapper) {
-    height: 100%;
-    min-height: 0;
-  }
-  /* 品牌行（SidebarHeader 内）：logo + 产品名 + 折叠触发器。 */
-  :global(.ah-brand .ah-brand-row) {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 6px;
-    min-width: 0;
-  }
-  :global(.ah-brand-logo svg) {
-    width: 22px;
-    height: 22px;
-    display: block;
-    flex: none;
-    color: var(--ah-text);
-  }
-  :global(.ah-brand-text) {
-    font-family: var(--ah-font-display);
-    font-weight: 700;
-    font-size: 16px;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex: 1;
-    min-width: 0;
-  }
-  /* 导航行：收起态（图标轨）只留字形，展开态只留标签。 */
-  :global(.shell .gl-nav-glyph) {
-    display: none;
-    width: 1.4em;
-    text-align: center;
-    font-size: 14px;
-    font-weight: 500;
-    flex: none;
-  }
-  :global(.shell .gl-nav-label) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  :global(.shell .lg-sidebar[data-collapsible='icon'] .gl-nav-glyph) {
-    display: inline-block;
-  }
-  :global(.shell .lg-sidebar[data-collapsible='icon'] .gl-nav-label) {
-    display: none;
-  }
-
-  /* 顶栏菜单 / 刷新按钮（glisse Button，React 渲染）。
-     显隐沿用原规则：menu-btn 移动端显示；topbar-refresh 移动端显示。 */
-  :global(.menu-btn) {
-    flex: none;
-    width: 34px;
-    height: 34px;
-  }
-  :global(.topbar-refresh) {
-    width: 34px;
-    height: 34px;
-  }
-  :global(.topbar-refresh svg),
-  :global(.topbar-refresh .gl-html-icon svg) {
-    width: 16px;
-    height: 16px;
-    display: block;
-  }
-  :global(.topbar-refresh.spinning svg) {
-    animation: ptr-spin 0.7s linear infinite;
-  }
-  @keyframes ptr-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @media (min-width: 761px) {
-    :global(.topbar-refresh) {
-      display: none;
-    }
-  }
-
-  /* 桌面端视口锁定（原 desktopShellCss，现作用于 glisse provider 根）。 */
-  @media (min-width: 761px) and (min-height: 761px) {
-    :global(.shell.ah-c) {
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-    }
-  }
-
-  /* 移动端顶层壳覆盖（原 mobileShellCss）。 */
-  @media (max-width: 760px), (orientation: landscape) and (max-height: 760px) {
-    :global(.shell.ah-c) {
-      /* 底部固定栏高度：单一来源，供 .content 底部留白引用。 */
-      --ah-tabbar-h: calc(48px + env(safe-area-inset-bottom, 0px));
-      height: auto;
-      min-height: 100dvh;
-      overflow: visible;
-    }
-  }
-
-  /* 对话 Tab 外壳锁定（原 chatShellCss）。 */
+  /* 对话 Tab 外壳锁定（原 chatShellCss）——锚定模板内 .main/.topbar/.content。 */
   @media (max-width: 900px), (orientation: landscape) and (max-height: 760px) {
-    :global(.shell.chat-mode) {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      display: flex;
-      flex-direction: row;
-      overflow: hidden;
-    }
     .shell.chat-mode .main {
       display: flex;
       flex-direction: column;
@@ -1188,9 +1116,6 @@
       flex: 1 1 auto;
       min-height: 0;
       overflow: hidden;
-      /* 固定底栏 Tab 总高 = 48px + safe-area；chat height:100% 占满
-         content-box，composer 落在 content-box 底部。要让输入框与底栏之间
-         有 ~16px 呼吸距离 → 留白 = 48px（与共享样式 .content 一致）。 */
       padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
     }
     .shell.chat-mode .mobile-tabbar {

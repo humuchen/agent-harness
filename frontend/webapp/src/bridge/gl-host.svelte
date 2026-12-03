@@ -37,6 +37,12 @@
     rest = {},
     text,
     prepend,
+    /** 挂到 SlotBridge 桥接 div 上的类（默认 contents 不参与布局；
+        传 `.lg-sidebar-inset` 等布局类时桥接 div 成为官方布局容器）。 */
+    slotClass,
+    /** 附加到 React 根元素的类（Svelte 的 class 属性——必须显式声明，
+        否则 Svelte 5 会丢弃未声明的组件属性）。 */
+    class: cls,
     children
   }: {
     comp: ComponentType<Record<string, unknown>>;
@@ -44,6 +50,8 @@
     text?: string;
     /** 排在 Svelte children 桥之前的 React 子元素（如纯 React 组装的子树）。 */
     prepend?: ReactElement[];
+    slotClass?: string;
+    class?: string;
     children?: import('svelte').Snippet;
   } = $props();
 
@@ -56,7 +64,13 @@
    * hook 在任何调度窗口重建内部结构时，slotHost 一旦被移出立即放回
    * （observer 回调在微任务执行，同一帧内恢复，肉眼不可见）。
    */
-  function SlotBridge({ getHost }: { getHost: () => HTMLDivElement | undefined }) {
+  function SlotBridge({
+    getHost,
+    bridgeClass
+  }: {
+    getHost: () => HTMLDivElement | undefined;
+    bridgeClass?: string;
+  }) {
     const ref = useRef<HTMLDivElement>(null);
     useEffect(() => {
       const host = ref.current;
@@ -81,40 +95,59 @@
     return createElement('div', {
       key: 'ah-slot',
       ref,
-      className: 'gl-slot-bridge',
-      style: { display: 'contents' } as CSSProperties
+      className: bridgeClass ?? 'gl-slot-bridge',
+      style: (bridgeClass ? undefined : { display: 'contents' }) as CSSProperties | undefined
     });
   }
 
   // Svelte 的 class 属性 → React 的 className；小写事件名（onclick 等）
   // → camelCase（React 19 对标准 DOM 元素只识别 camelCase 事件 prop，
   // 小写 on* 仅用于 custom elements 事件透传）。
-  const reactProps = $derived((() => {
-    const { class: cls, ...others } = rest as Record<string, unknown> & {
-      class?: string;
-    };
+  function normalizeProps(
+    rest: Record<string, unknown> & { class?: string }
+  ): Record<string, unknown> {
+    const { class: cls, ...others } = rest;
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(others)) {
       const m = /^on([a-z])(.*)$/.exec(k);
       out[m ? `on${m[1].toUpperCase()}${m[2]}` : k] = v;
     }
     return cls === undefined ? out : { ...out, className: cls };
-  })());
+  }
+
+  const reactProps = $derived(
+    normalizeProps({
+      ...(rest as Record<string, unknown> & { class?: string }),
+      // 显式 class prop 优先级更高（覆盖 rest.class）
+      ...(cls !== undefined ? { class: cls } : {})
+    } as Record<string, unknown> & { class?: string })
+  );
+
+  // prepend 中的元素也可能由调用侧手动 createElement（不经 reactProps）——
+  // 统一做事件名/className 归一化，避免小写 onclick 落到 DOM。
+  const normalizedPrepend: ReactElement[] = $derived(
+    (prepend ?? []).map((el) =>
+      createElement(
+        el.type,
+        normalizeProps(el.props as Record<string, unknown>)
+      )
+    )
+  );
 
   const element: ReactElement = $derived(
     children
       ? createElement(
           comp,
           reactProps,
-          ...(prepend ?? []),
-          createElement(SlotBridge, { getHost: hostGetter })
+          ...normalizedPrepend,
+          createElement(SlotBridge, { getHost: hostGetter, bridgeClass: slotClass })
         )
-      : createElement(comp, reactProps, ...(prepend ?? []), text)
+      : createElement(comp, reactProps, ...normalizedPrepend, text)
   );
 </script>
 
 {#if children}
-  <div bind:this={slotHost} hidden>
+  <div bind:this={slotHost} class="gl-slot-host" hidden>
     {@render children()}
   </div>
 {/if}
