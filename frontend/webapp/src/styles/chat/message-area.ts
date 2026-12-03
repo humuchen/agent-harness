@@ -45,7 +45,7 @@ export const messageArea = `
     .scroll-down:hover {
       color: var(--ah-text);
       background: var(--ah-surface-3, var(--ah-surface-2));
-      border-color: var(--ah-accent);
+      border-color: var(--ah-accent, #2997ff);
       transform: translateX(-50%) translateY(-1px);
     }
     .scroll-down svg {
@@ -93,16 +93,16 @@ export const messageArea = `
     }
     .ring-bg {
       fill: none;
-      stroke: var(--ah-accent-soft);
+      stroke: var(--ah-accent-soft, rgba(255, 255, 255, 0.14));
     }
     .ring-fg {
       fill: none;
-      stroke: var(--ah-accent);
+      stroke: var(--ah-accent, #2997ff);
       stroke-linecap: round;
       transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease;
     }
     .ring-fg.warn {
-      stroke: var(--ah-danger);
+      stroke: #ff453a;
     }
     .ring-num {
       font-size: 9.5px;
@@ -142,9 +142,9 @@ export const messageArea = `
       margin-left: 6px;
       padding: 1px 7px;
       border-radius: 999px;
-      border: 1px solid var(--ah-warning-soft);
-      background: var(--ah-warning-soft);
-      color: var(--ah-warning);
+      border: 1px solid rgba(255, 159, 10, 0.55);
+      background: rgba(255, 159, 10, 0.14);
+      color: #ffb340;
       font-size: 10.5px;
       line-height: 1.5;
       font-weight: 600;
@@ -160,9 +160,9 @@ export const messageArea = `
       margin-top: 8px;
       padding: 1px 8px;
       border-radius: 999px;
-      border: 1px solid var(--ah-warning-soft);
-      background: var(--ah-warning-soft);
-      color: var(--ah-warning);
+      border: 1px solid rgba(255, 159, 10, 0.55);
+      background: rgba(255, 159, 10, 0.14);
+      color: #ffb340;
       font-size: 11px;
       line-height: 1.6;
       font-weight: 600;
@@ -177,7 +177,6 @@ export const messageArea = `
         display: none;
       }
     }
-    /* Glisse 弹层：玻璃面板 + 背后模糊 + 0.5px rim + 浮层大投影 */
     .ctx-pop {
       position: absolute;
       bottom: calc(100% + 10px);
@@ -187,11 +186,9 @@ export const messageArea = `
       max-width: calc(100vw - 24px);
       padding: 12px 14px;
       border-radius: 12px;
-      border: 1px solid var(--ah-rim);
-      background: var(--lg-surface, var(--ah-glass-strong));
-      -webkit-backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
-      backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--ah-border);
+      background: var(--ah-surface-1);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
       animation: ctx-in 0.16s ease;
     }
     /* 弹层打开时的透明遮罩：点击弹层外任意处关闭（置于弹层之下、页面之上）。 */
@@ -308,16 +305,16 @@ export const messageArea = `
       font-weight: 600;
     }
     .c-sys {
-      background: var(--ah-warning);
+      background: #ff9f0a;
     }
     .c-tools {
       background: #5ac8fa;
     }
     .c-msg {
-      background: var(--ah-accent);
+      background: #2997ff;
     }
     .c-mcp {
-      background: var(--ah-success);
+      background: #34c759;
     }
     .c-skill {
       background: #bf5af2;
@@ -329,7 +326,7 @@ export const messageArea = `
       border-top: 1px dashed var(--ah-border);
     }
     .c-cum {
-      background: var(--ah-accent);
+      background: var(--ah-accent, #2997ff);
     }
     .empty {
       height: 100%;

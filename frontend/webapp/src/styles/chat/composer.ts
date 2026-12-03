@@ -6,8 +6,6 @@ export const composer = `
     background: transparent;
     padding: 0 10px 15px;
   }
-  /* Glisse 玻璃输入台：半透明玻璃 + 背后模糊 + 0.5px rim 高光描边，
-     对话内容从输入台下方穿过时呈现液态玻璃质感。 */
   .composer {
     max-width: 820px;
     margin: 0 auto;
@@ -18,24 +16,22 @@ export const composer = `
          只加 position:relative —— 不可加 transform，否则内部 position:fixed
          的后代（模型选择器遮罩等）会改以 composer 为包含块而失效。 */
     position: relative;
-    border: 1px solid var(--ah-rim);
+    // border: 1px solid var(--ah-border);
     border-radius: 18px;
-    background: var(--lg-surface, var(--ah-glass-strong));
-    -webkit-backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
-    backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
-    box-shadow: inset 0 1px 1px var(--ah-shine), 0 10px 30px rgba(0, 0, 0, 0.22),
-      0 4px 12px rgba(0, 0, 0, 0.12);
+    background: var(--ah-surface-2);
+    /* 悬浮阴影（聚焦抬升已移除：transform 会劫持内部 fixed 遮罩的包含块） */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.12);
     transition: box-shadow 0.2s ease, border-color 0.2s ease;
     min-height: 80px;
   }
   .composer:focus-within {
     border-color: color-mix(
       in srgb,
-      var(--ah-accent) 45%,
-      var(--ah-rim)
+      var(--ah-accent, #2997ff) 45%,
+      var(--ah-border)
     );
-    box-shadow: inset 0 1px 1px var(--ah-shine), 0 12px 34px rgba(0, 0, 0, 0.2),
-      0 0 0 3px color-mix(in srgb, var(--ah-accent) 14%, transparent);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.2),
+      0 0 0 3px color-mix(in srgb, var(--ah-accent, #2997ff) 14%, transparent);
     /* 注意：不可在此加 transform（哪怕是 translateY(-1px)）——
          祖先一旦有 transform，其内部所有 position:fixed 的后代（模型选择器 /
          上下文用量的全视口透明遮罩）都会改以 composer 为包含块，
@@ -142,11 +138,11 @@ export const composer = `
   }
   .tool-toggle:hover {
     color: var(--ah-text);
-    background: var(--ah-hover);
+    background: rgba(125, 125, 125, 0.14);
   }
   .tool-toggle.on {
-    color: var(--ah-accent);
-    background: color-mix(in srgb, var(--ah-accent) 16%, transparent);
+    color: var(--ah-accent, #2997ff);
+    background: color-mix(in srgb, var(--ah-accent, #2997ff) 16%, transparent);
   }
   /* 断连恢复横幅：置于消息区顶部，warn=自动恢复中 / lost=需手动重试。 */
   .conn-banner {
@@ -163,13 +159,13 @@ export const composer = `
     box-sizing: border-box;
   }
   .conn-banner.warn {
-    background: color-mix(in srgb, var(--ah-warning) 14%, transparent);
-    border: 1px solid var(--ah-warning);
+    background: color-mix(in srgb, var(--ah-warn, #e6a23c) 14%, transparent);
+    border: 1px solid var(--ah-warn, #e6a23c);
     color: var(--ah-text);
   }
   .conn-banner.lost {
-    background: color-mix(in srgb, var(--ah-danger) 14%, transparent);
-    border: 1px solid var(--ah-danger);
+    background: color-mix(in srgb, var(--ah-danger, #e5484d) 14%, transparent);
+    border: 1px solid var(--ah-danger, #e5484d);
     color: var(--ah-text);
   }
   .conn-retry {
@@ -179,7 +175,7 @@ export const composer = `
     border: none;
     cursor: pointer;
     font-size: 13px;
-    background: var(--ah-accent);
+    background: var(--ah-accent, #2997ff);
     color: var(--ah-accent-contrast, #fff);
   }
   .send {
@@ -250,13 +246,13 @@ export const composer = `
     padding: 0 10px;
     border-radius: var(--ah-radius-pill, 999px);
     border: 1px solid
-      color-mix(in srgb, var(--ah-accent) 42%, var(--ah-border));
+      color-mix(in srgb, var(--ah-accent, #2997ff) 42%, var(--ah-border));
     background: color-mix(
       in srgb,
-      var(--ah-accent) 16%,
+      var(--ah-accent, #2997ff) 16%,
       var(--ah-surface-1)
     );
-    color: var(--ah-accent);
+    color: var(--ah-accent, #2997ff);
     font-family: inherit;
     font-size: 11.5px;
     font-weight: 600;
@@ -268,12 +264,12 @@ export const composer = `
   .attach-more:hover {
     background: color-mix(
       in srgb,
-      var(--ah-accent) 28%,
+      var(--ah-accent, #2997ff) 28%,
       var(--ah-surface-1)
     );
     border-color: color-mix(
       in srgb,
-      var(--ah-accent) 62%,
+      var(--ah-accent, #2997ff) 62%,
       var(--ah-border)
     );
   }
@@ -311,7 +307,7 @@ export const composer = `
   .attach-preview-item.is-image:hover {
     border-color: color-mix(
       in srgb,
-      var(--ah-accent) 50%,
+      var(--ah-accent, #2997ff) 50%,
       var(--ah-border)
     );
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.18);
@@ -319,24 +315,24 @@ export const composer = `
   }
   /* 上传失败：去掉单独徽标，整框上红色边框 + 底色提示 */
   .attach-preview-item.error {
-    border-color: var(--ah-danger);
+    border-color: var(--ah-danger, #e24b4a);
     background: color-mix(
       in srgb,
-      var(--ah-danger) 14%,
+      var(--ah-danger, #e24b4a) 14%,
       var(--ah-surface-3)
     );
   }
   .attach-err {
     flex-shrink: 0;
     font-size: 11px;
-    color: var(--ah-danger);
+    color: var(--ah-danger, #e24b4a);
     white-space: nowrap;
   }
   .attach-preview-item:hover {
     background: var(--ah-surface-2);
     border-color: color-mix(
       in srgb,
-      var(--ah-accent) 35%,
+      var(--ah-accent, #2997ff) 35%,
       var(--ah-border)
     );
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.18);
@@ -408,8 +404,8 @@ export const composer = `
     opacity: 1;
   }
   .attach-rm:hover {
-    background: color-mix(in srgb, var(--ah-danger) 18%, transparent);
-    color: var(--ah-danger);
+    background: color-mix(in srgb, var(--ah-danger, #e24b4a) 18%, transparent);
+    color: var(--ah-danger, #e24b4a);
     /* transform: scale(1.15); */
   }
   .attach-status {
@@ -685,7 +681,7 @@ export const composer = `
     box-sizing: border-box;
   }
   .fe-input:focus {
-    border-color: var(--ah-accent);
+    border-color: var(--ah-accent, #2997ff);
   }
 
   /* 图片预览 Lightbox */
@@ -766,7 +762,7 @@ export const composer = `
     font-family: inherit;
   }
   button.primary {
-    background: var(--ah-accent);
+    background: var(--ah-accent, #2997ff);
     color: #fff;
     border: none;
     padding: 8px 14px;

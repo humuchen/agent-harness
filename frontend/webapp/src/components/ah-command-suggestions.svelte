@@ -533,10 +533,8 @@
     overscroll-behavior: contain;
     padding: 6px;
     box-sizing: border-box;
-    background: var(--lg-surface, var(--ah-glass-strong));
-    -webkit-backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
-    backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
-    border: 1px solid var(--ah-rim);
+    background: var(--ah-surface-1);
+    border: 1px solid var(--ah-border);
     border-radius: var(--ah-radius-lg, 16px);
     box-shadow: var(--ah-shadow);
     scrollbar-width: thin;

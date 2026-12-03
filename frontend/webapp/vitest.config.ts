@@ -16,8 +16,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.ts'],
-    globals: false,
-    // 全局垫片：glisse 的 canvas(matchMedia) 依赖 + ResizeObserver 空壳
-    setupFiles: ['src/test-setup.ts']
+    globals: false
   }
 });

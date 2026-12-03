@@ -1,19 +1,21 @@
 /**
- * ah-modal：统一弹框 —— glisse Dialog（Liquid Glass）实现
+ * ah-modal：统一弹框（mac-ui 适配层）—— Svelte 迁移版
  * -------------------------------------------------------------------
- * 保持 AhModal 公开 API 不变（confirm / alert / prompt），内部由
- * @humuchen/mac-ui 的 MacConfirm 换为 glisse 的 React Dialog：
- *   - glisse 是 React 19 组件库，命令式弹框直接在临时容器上
- *     createRoot 渲染（不经 Svelte 桥，无需预先挂载点）；
- *   - 视觉走 glisse 官方 .lg-dialog（玻璃卡 + rim + scrim + 浮层投影）；
- *   - 主题随 <html data-theme> 的 --lg-* 变量自动切换，无需手动下发。
+ * 基于 @humuchen/mac-ui 的 MacConfirm 实现，保持原有 AhModal 公开 API 不变：
+ *   - AhModal.confirm(opts) → Promise<boolean>
+ *   - AhModal.alert(opts)  → Promise<void>
+ *   - AhModal.prompt(opts) → Promise<string | null>
  *
- * 事件契约（与原实现一致）：
- *   - window 上的 ah:close-overlays 会关闭未决弹框（resolve false/null）。
+ * 声明式 `<ah-modal ?open …>` 用法全库零使用（迁移前已核查），故不再提供
+ * Svelte 组件包装；命令式 API 内部只操作 mac-confirm DOM，逻辑逐字保留。
+ *
+ * 主题：mac-ui 不读 `<html data-theme>`，故本适配层把应用主题显式下发给弹框宿主
+ * （bindMacTheme），并订阅 ah:theme-changed 让已打开的弹框跟随切换。
  */
-import { createElement, useState, type ReactElement, type KeyboardEvent } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { Button, Dialog, Input } from 'glisse';
+// 副作用导入：确保 mac-confirm / mac-button 已注册。
+import '@humuchen/mac-ui';
+import type { MacConfirm } from '@humuchen/mac-ui';
+import { getTheme, type Theme } from '../theme/tokens';
 import { APP_EVENTS } from '../app-events';
 
 export type ModalVariant = 'info' | 'confirm' | 'warning';
@@ -25,6 +27,36 @@ const SIZE_WIDTH: Record<ModalSize, string> = {
   lg: '640px'
 };
 
+/**
+ * ── mac-ui 的主题契约（@humuchen/mac-ui v0.0.3）──
+ * 库内配色靠 `:host([data-theme='dark'])` 覆盖。也就是说：**组件只认自身 theme 属性 /
+ * 宿主上的 data-theme 属性，或 mac-config-provider 祖先下发的值，不读 `<html data-theme>`**。
+ *
+ * 命令式弹框挂在 document.body 上，没有 config-provider 祖先，必须由这里显式喂入；
+ * 若不喂，弹框会一直用库内默认的浅色令牌 —— 即暗色主题下出现「白底深字」的突兀弹框。
+ *
+ * 注：库基类会在 update 时用 `theme ?? 父 provider 的 data-theme` 回写自身 data-theme，
+ * 值为空时**移除**该属性；所以不能只手工 `setAttribute('data-theme')`（会被抹掉），
+ * 必须走 `theme` 属性。
+ */
+
+/** 可被 mac-ui 主题化的元素（库的 BaseElement 均带 `theme?: 'light' | 'dark'`）。 */
+type Themeable = { theme?: Theme };
+
+/**
+ * 把当前应用主题写给一个或多个 mac-ui 元素，并订阅主题变更（切主题时已打开的弹框跟随）。
+ * @returns 解绑函数；弹框销毁时务必调用，避免 window 监听泄漏。
+ */
+export function bindMacTheme(...els: Themeable[]): () => void {
+  const sync = () => {
+    const theme = getTheme();
+    for (const el of els) el.theme = theme;
+  };
+  sync();
+  window.addEventListener(APP_EVENTS.themeChanged, sync);
+  return () => window.removeEventListener(APP_EVENTS.themeChanged, sync);
+}
+
 export interface AhModalOptions {
   title?: string;
   message?: string;
@@ -35,58 +67,7 @@ export interface AhModalOptions {
   cancelText?: string;
 }
 
-/** React 侧的受控输入体：内部 state 管理输入值，Enter 提交。 */
-function PromptBody({
-  placeholder,
-  initial,
-  onEnter
-}: {
-  placeholder: string;
-  initial: string;
-  onEnter: (value: string) => void;
-}): ReactElement {
-  const [value, setValue] = useState(initial);
-  return createElement(Input, {
-    value,
-    onValueChange: setValue,
-    placeholder,
-    autoFocus: true,
-    style: { maxWidth: 'none' },
-    onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === 'Enter') onEnter(value);
-    }
-  });
-}
-
-/**
- * 生命周期包装：临时容器挂载 React 树。
- * - ah:close-overlays → onClosed()（未决 Promise 兜底 resolve）+ finish 清理；
- * - finish 幂等：卸载 React 树并移除容器。
- * 返回 render(el) 供各 API 使用。
- */
-function withModalHost(
-  onClosed: () => void
-): { render: (el: ReactElement) => void; finish: () => void } {
-  const host = document.createElement('div');
-  host.setAttribute('data-ah-glisse-modal', '');
-  document.body.appendChild(host);
-  const root: Root = createRoot(host);
-  let closed = false;
-  const finish = () => {
-    if (closed) return;
-    closed = true;
-    window.removeEventListener(APP_EVENTS.closeOverlays, finish);
-    // 未决 Promise 兜底 resolve（路由切换等场景），再清理 DOM
-    onClosed();
-    root.unmount();
-    host.remove();
-  };
-  window.addEventListener(APP_EVENTS.closeOverlays, finish);
-  return {
-    render: (el: ReactElement) => root.render(el),
-    finish
-  };
-}
+/* ------------------------- 命令式快捷 API ------------------------- */
 
 /**
  * 确认框：resolve true=确认 / false=取消或关闭。
@@ -95,80 +76,83 @@ function confirmModal(
   opts: AhModalOptions & { maskClosable?: boolean }
 ): Promise<boolean> {
   return new Promise((resolve) => {
+    const el = document.createElement('mac-confirm') as MacConfirm;
+    const width = SIZE_WIDTH[opts.size ?? 'md'];
+    Object.assign(el, {
+      title: opts.title ?? '',
+      content: opts.message ?? '',
+      confirmText: opts.confirmText ?? '确定',
+      cancelText: opts.cancelText ?? '取消',
+      showIcon: opts.variant !== 'info',
+      danger: opts.danger ?? (opts.variant === 'warning'),
+      width,
+      maskClosable: opts.maskClosable ?? true,
+      visible: false
+    });
+    // 弹框挂在 body，拿不到文档级主题，须显式喂入（见文件头「主题契约」）
+    const stopTheme = bindMacTheme(el);
     let done = false;
-    const settle = (v: boolean) => {
+    const finish = (v: boolean) => {
       if (done) return;
       done = true;
+      stopTheme();
       resolve(v);
+      window.removeEventListener(APP_EVENTS.closeOverlays, onOverlayClose);
+      el.remove();
     };
-    const { render, finish } = withModalHost(() => settle(false));
-    const close = (v: boolean) => {
-      settle(v);
-      finish();
-    };
-    render(
-      createElement(Dialog, {
-        open: true,
-        title: opts.title ?? '',
-        description: opts.message ?? '',
-        dismissible: opts.maskClosable ?? true,
-        onOpenChange: (o: boolean) => {
-          if (!o) close(false);
-        },
-        style: { width: SIZE_WIDTH[opts.size ?? 'md'] },
-        actions: [
-          createElement(
-            Button,
-            { key: 'cancel', variant: 'glass', onClick: () => close(false) },
-            opts.cancelText ?? '取消'
-          ),
-          createElement(
-            Button,
-            {
-              key: 'ok',
-              variant: 'filled',
-              destructive: opts.danger ?? opts.variant === 'warning',
-              onClick: () => close(true)
-            },
-            opts.confirmText ?? '确定'
-          )
-        ]
-      })
-    );
+    // 注意：事件在 window 上派发，不会向下传播到 body 子元素，
+    // 故必须监听 window 而不是弹框元素本身。
+    const onOverlayClose = () => finish(false);
+    window.addEventListener(APP_EVENTS.closeOverlays, onOverlayClose);
+    el.addEventListener('mac-confirm-ok', () => finish(true));
+    el.addEventListener('mac-confirm-cancel', () => finish(false));
+    el.addEventListener('mac-confirm-close', () => finish(false));
+    document.body.appendChild(el);
+    el.open();
   });
 }
 
 /** 信息提示框：仅有确认按钮，resolve void。 */
 function alertModal(opts: AhModalOptions): Promise<void> {
   return new Promise((resolve) => {
+    const el = document.createElement('mac-confirm') as MacConfirm;
+    const width = SIZE_WIDTH[opts.size ?? 'md'];
+    Object.assign(el, {
+      title: opts.title ?? '',
+      content: opts.message ?? '',
+      confirmText: opts.confirmText ?? '知道了',
+      showIcon: opts.variant !== 'info',
+      showDivider: false,
+      width,
+      visible: false
+    });
+    // 隐藏取消按钮：通过自定义 footer 插槽
+    const footerSlot = document.createElement('div');
+    footerSlot.setAttribute('slot', 'footer');
+    footerSlot.innerHTML = `<mac-button variant="primary" id="mac-alert-ok">${opts.confirmText ?? '知道了'}</mac-button>`;
+    el.appendChild(footerSlot);
+
+    // 自定义 footer 里的 mac-button 是 el 的 light DOM 子节点，同样拿不到文档级主题
+    const okBtn = footerSlot.querySelector('mac-button') as Themeable | null;
+    const stopTheme = okBtn ? bindMacTheme(el, okBtn) : bindMacTheme(el);
+
     let done = false;
-    const settle = () => {
+    const finish = () => {
       if (done) return;
       done = true;
+      stopTheme();
       resolve();
+      window.removeEventListener(APP_EVENTS.closeOverlays, onOverlayClose);
+      el.remove();
     };
-    const { render, finish } = withModalHost(() => settle());
-    const close = () => {
-      settle();
-      finish();
-    };
-    render(
-      createElement(Dialog, {
-        open: true,
-        title: opts.title ?? '',
-        description: opts.message ?? '',
-        dismissible: true,
-        onOpenChange: (o: boolean) => {
-          if (!o) close();
-        },
-        style: { width: SIZE_WIDTH[opts.size ?? 'md'] },
-        actions: createElement(
-          Button,
-          { variant: 'filled', onClick: close },
-          opts.confirmText ?? '知道了'
-        )
-      })
-    );
+    // 事件在 window 上派发，不会向下传播到 body 子元素 → 监听 window。
+    const onOverlayClose = () => finish();
+    window.addEventListener(APP_EVENTS.closeOverlays, onOverlayClose);
+    // alert 只有一个确定按钮，点击确定或遮罩关闭都 resolve
+    el.addEventListener('mac-confirm-ok', finish);
+    el.addEventListener('mac-confirm-close', finish);
+    document.body.appendChild(el);
+    el.open();
   });
 }
 
@@ -177,58 +161,60 @@ function promptModal(
   opts: AhModalOptions & { inputValue?: string; inputPlaceholder?: string }
 ): Promise<string | null> {
   return new Promise((resolve) => {
+    const el = document.createElement('mac-confirm') as MacConfirm;
+    const width = SIZE_WIDTH[opts.size ?? 'md'];
+    Object.assign(el, {
+      title: opts.title ?? '',
+      content: opts.message ?? '',
+      confirmText: opts.confirmText ?? '确定',
+      cancelText: opts.cancelText ?? '取消',
+      showIcon: true,
+      showDivider: false,
+      width,
+      visible: false
+    });
+
+    // 添加 input 到 body slot
+    const input = document.createElement('input');
+    input.className = 'modal-input';
+    input.placeholder = opts.inputPlaceholder ?? '';
+    input.value = opts.inputValue ?? '';
+    input.setAttribute('slot', '');
+    input.style.cssText = `
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: var(--ah-font-sans);
+      color: var(--ah-text);
+      background: var(--ah-surface-2);
+      border: 1px solid var(--ah-border);
+      border-radius: var(--ah-radius-md);
+      outline: none;
+      margin-top: 10px;
+    `;
+    el.appendChild(input);
+
+    // 弹框挂在 body，拿不到文档级主题，须显式喂入（见文件头「主题契约」）
+    const stopTheme = bindMacTheme(el);
+
     let done = false;
-    const settle = (v: string | null) => {
+    const finish = (v: string | null) => {
       if (done) return;
       done = true;
+      stopTheme();
       resolve(v);
+      window.removeEventListener(APP_EVENTS.closeOverlays, onOverlayClose);
+      el.remove();
     };
-    const { render, finish } = withModalHost(() => settle(null));
-    const close = (v: string | null) => {
-      settle(v);
-      finish();
-    };
-    const body = createElement(PromptBody, {
-      placeholder: opts.inputPlaceholder ?? '',
-      initial: opts.inputValue ?? '',
-      onEnter: (v: string) => close(v)
-    });
-    render(
-      createElement(Dialog, {
-        open: true,
-        title: opts.title ?? '',
-        description: opts.message ?? '',
-        dismissible: true,
-        onOpenChange: (o: boolean) => {
-          if (!o) close(null);
-        },
-        style: { width: SIZE_WIDTH[opts.size ?? 'md'] },
-        children: body,
-        actions: [
-          createElement(
-            Button,
-            { key: 'cancel', variant: 'glass', onClick: () => close(null) },
-            opts.cancelText ?? '取消'
-          ),
-          createElement(
-            Button,
-            {
-              key: 'ok',
-              variant: 'filled',
-              onClick: () => {
-                // 输入值在 PromptBody 内部受控；确认时读取其当前值 ——
-                // 经由 hidden input 反射（PromptBody onKeyDown Enter 之外的提交路径）。
-                const input = document.querySelector<HTMLInputElement>(
-                  '[data-ah-glisse-modal] .lg-input input'
-                );
-                close(input ? input.value : null);
-              }
-            },
-            opts.confirmText ?? '确定'
-          )
-        ]
-      })
-    );
+    // 事件在 window 上派发，不会向下传播到 body 子元素 → 监听 window。
+    const onOverlayClose = () => finish(null);
+    window.addEventListener(APP_EVENTS.closeOverlays, onOverlayClose);
+    el.addEventListener('mac-confirm-ok', () => finish(input.value));
+    el.addEventListener('mac-confirm-cancel', () => finish(null));
+    el.addEventListener('mac-confirm-close', () => finish(null));
+    document.body.appendChild(el);
+    el.open();
   });
 }
 
@@ -240,3 +226,9 @@ export const AhModal = {
   alert: alertModal,
   prompt: promptModal
 };
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'mac-confirm': MacConfirm;
+  }
+}

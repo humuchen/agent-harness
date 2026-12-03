@@ -49,9 +49,6 @@
   import { client } from '../api';
   import { isPlanDagEnabled, setPlanDagEnabled } from '../chat-render-utils';
   import { AhModal } from './ah-modal';
-  /* glisse Liquid Glass：开关（Switch）为 React 真组件，经桥接层接入 */
-  import * as glisse from 'glisse';
-  import GlComp from '../bridge/gl-comp.svelte';
   import { notify } from './ah-notification';
   import { notifyError } from '../utils/errors';
   import {
@@ -743,16 +740,14 @@
                 <span class="rl">侧边栏默认收起</span>
                 <span class="rd">进入应用时折叠左侧导航（桌面端）</span>
               </span>
-              <GlComp
-                comp={glisse.Switch}
-                rest={{
-                  checked: sidebarCollapsed,
-                  onCheckedChange: (v: boolean) => {
-                    if (v !== sidebarCollapsed) toggleSidebar();
-                  },
-                  'aria-label': '侧边栏默认收起'
-                }}
-              />
+              <button
+                class="toggle"
+                class:on={sidebarCollapsed}
+                role="switch"
+                aria-checked={sidebarCollapsed ? 'true' : 'false'}
+                aria-label="侧边栏默认收起"
+                onclick={() => toggleSidebar()}
+              ></button>
             </div>
           </div>
           <div class="sec-title">对话</div>
@@ -765,16 +760,14 @@
                   开启后对话中的深度思考默认折叠，不展开推理过程
                 </span>
               </span>
-              <GlComp
-                comp={glisse.Switch}
-                rest={{
-                  checked: deepThinkCollapsed,
-                  onCheckedChange: (v: boolean) => {
-                    if (v !== deepThinkCollapsed) toggleDeepThinkCollapsed();
-                  },
-                  'aria-label': '深度思考收起'
-                }}
-              />
+              <button
+                class="toggle"
+                class:on={deepThinkCollapsed}
+                role="switch"
+                aria-checked={deepThinkCollapsed ? 'true' : 'false'}
+                aria-label="深度思考收起"
+                onclick={() => toggleDeepThinkCollapsed()}
+              ></button>
             </div>
             <div class="row">
               <span class="ri">{@html ICON_PLAN_DAG}</span>
@@ -784,16 +777,14 @@
                   开启后「计划」确认时按任务依赖并行执行、共享中间产物（默认开；关闭则逐任务串行执行）
                 </span>
               </span>
-              <GlComp
-                comp={glisse.Switch}
-                rest={{
-                  checked: planDagEnabled,
-                  onCheckedChange: (v: boolean) => {
-                    if (v !== planDagEnabled) togglePlanDag();
-                  },
-                  'aria-label': '计划多 Agent 执行'
-                }}
-              />
+              <button
+                class="toggle"
+                class:on={planDagEnabled}
+                role="switch"
+                aria-checked={planDagEnabled ? 'true' : 'false'}
+                aria-label="计划多 Agent 执行"
+                onclick={() => togglePlanDag()}
+              ></button>
             </div>
           </div>
           <div class="sec-title">交互</div>
@@ -808,16 +799,14 @@
                     : '当前设备或环境不支持触感反馈，开启后不会有效果'}
                 </span>
               </span>
-              <GlComp
-                comp={glisse.Switch}
-                rest={{
-                  checked: hapticsOn,
-                  onCheckedChange: (v: boolean) => {
-                    if (v !== hapticsOn) toggleHaptics();
-                  },
-                  'aria-label': '触感反馈'
-                }}
-              />
+              <button
+                class="toggle"
+                class:on={hapticsOn}
+                role="switch"
+                aria-checked={hapticsOn ? 'true' : 'false'}
+                aria-label="触感反馈"
+                onclick={() => toggleHaptics()}
+              ></button>
             </div>
           </div>
         </section>
@@ -1100,11 +1089,7 @@
   }
   .btn {
     flex: 0 0 auto;
-    border: none;
-    background-color: var(--lg-field-glass, transparent);
-    box-shadow:
-      inset 0 0 0 0.5px var(--lg-field-outline, rgb(0 0 0 / 0.09)),
-      0 1px 3px var(--lg-drop, rgb(0 0 0 / 0.06));
+    border: 1px solid var(--ah-border);
     background: transparent;
     color: var(--ah-text-muted);
     font-size: 12.5px;

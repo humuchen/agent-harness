@@ -363,10 +363,8 @@
     right: 0;
     z-index: 61;
     width: 248px;
-    background: var(--lg-surface, var(--ah-glass-strong));
-    -webkit-backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
-    backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
-    border: 1px solid var(--ah-rim);
+    background: var(--ah-surface-1);
+    border: 1px solid var(--ah-border);
     border-radius: var(--ah-radius-md);
     box-shadow: var(--ah-shadow);
     overflow: hidden;

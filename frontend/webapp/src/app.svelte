@@ -38,21 +38,6 @@
   // 边缘滑开抽屉是纯手势，显式补轻震。
   import { hapticSelection, hapticTap } from './utils/haptics';
 
-  /* ── glisse（Liquid Glass for React）接入 ──────────────────────
-     应用壳的展示组件全面替换为 glisse 真组件（React 19 渲染树）：
-     侧栏导航 → Sidebar 全家桶；顶栏按钮 → Button；移动底栏 → TabBar。
-     Svelte 侧经 src/bridge/* 桥接（无 JSX、零 vite 配置改动）。 */
-  import * as glisse from 'glisse';
-  import {
-    createElement,
-    useEffect,
-    type ReactElement,
-    type ReactNode
-  } from 'react';
-  import GlHost from './bridge/gl-host.svelte';
-  import GlComp from './bridge/gl-comp.svelte';
-  import { icon, ICONS } from './bridge/gl-utils';
-
   // 各面板组件（常驻挂载，visible 控制显隐）
   import Workspace from './workspace.svelte';
   import Dashboard from './dashboard.svelte';
@@ -241,6 +226,7 @@
   // ── DOM 引用 ──
   let contentEl: HTMLElement | undefined = $state();
   let mainEl: HTMLElement | undefined = $state();
+  let themeToggleBtn: HTMLButtonElement | undefined = $state();
 
   /**
    * 当前 Tab 对应的面板实例（插件 Tab / 我的 返回 null，走特型容器）。
@@ -304,12 +290,6 @@
     window.addEventListener(APP_EVENTS.runStop, onRunStop);
     // History 路由：浏览器后退 / 前进时从 pathname 恢复 Tab。
     window.addEventListener('popstate', onPopState);
-    // 移动抽屉镜像：React 侧 DrawerBridge（官方 openMobile）开合后回传，
-    // 驱动 body 滚动锁与镜像 state（navRow 的 rail 判定）。
-    window.addEventListener(
-      'ah:mobile-drawer',
-      onMobileDrawer as EventListener
-    );
     // 移动端 Deep Link（piagent://chat/:sessionId 等，由原生壳转成 ah:deeplink）。
     window.addEventListener(APP_EVENTS.deeplink, onDeepLink as EventListener);
     // 移动端下拉刷新控制器：此时 .content / .main 已稳定存在。
@@ -328,7 +308,6 @@
     ptr?.detach();
     ptr = undefined;
     window.removeEventListener('popstate', onPopState);
-    window.removeEventListener('ah:mobile-drawer', onMobileDrawer as EventListener);
     window.removeEventListener(APP_EVENTS.deeplink, onDeepLink as EventListener);
     window.removeEventListener('ah-plugins-changed', onPluginsChanged as EventListener);
     window.removeEventListener('ah-reminder-unread', onReminderUnread as EventListener);
@@ -594,6 +573,21 @@
 
   function onToggleTheme() {
     theme = toggleTheme();
+    spinThemeIcon();
+  }
+
+  /**
+   * 主题切换时侧栏主题按钮的图标翻转动画：
+   * 给 .theme-toggle 临时挂 .spun 类触发 ah-theme-spin 关键帧，500ms 后移除。
+   */
+  function spinThemeIcon() {
+    const btn = themeToggleBtn;
+    if (!btn) return;
+    btn.classList.remove('spun');
+    // 强制 reflow 后再加类，保证连点也能重启动画
+    void btn.offsetWidth;
+    btn.classList.add('spun');
+    window.setTimeout(() => btn.classList.remove('spun'), 520);
   }
 
   function onToggleSidebar() {
@@ -601,18 +595,14 @@
     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(sidebarCollapsed));
   }
 
-  /** 打开/关闭移动抽屉：官方 openMobile 是 provider 内部 state → 经事件桥驱动。 */
   function onToggleDrawer() {
-    window.dispatchEvent(new CustomEvent('ah:drawer-toggle'));
+    drawerOpen = !drawerOpen;
+    syncBodyScroll();
   }
 
   function closeDrawer() {
-    window.dispatchEvent(new CustomEvent('ah:drawer-close'));
-  }
-
-  /** React 侧移动抽屉开合的镜像同步（DrawerBridge 回传）。 */
-  function onMobileDrawer(e: CustomEvent<{ open: boolean }>): void {
-    drawerOpen = e.detail.open;
+    if (!drawerOpen) return;
+    drawerOpen = false;
     syncBodyScroll();
   }
 
@@ -701,309 +691,164 @@
   function isTouchDevice(): boolean {
     return 'ontouchstart' in window || (navigator.maxTouchPoints ?? 0) > 0;
   }
-
-  /* ── glisse 壳层组件树（React）──────────────────────────────────
-     应用壳的展示层用 glisse 真组件渲染：SidebarProvider（壳布局 +
-     折叠/移动 overlay 状态）→ Sidebar（玻璃导航列）→ 内容列由
-     GlHost 的 Svelte children 桥承载（topbar/panels/tabbar 原生
-     Svelte 模板，功能零重写）。树在 script 里 createElement 组装
-     （无 JSX），依赖的 Svelte state 变化 → $derived 重算 → React
-     reconcile（key 稳定，增量更新）。 */
-
-  /** 移动端底栏 Tab（glisse TabBar）：value 与桌面侧栏的 Tab 对齐。 */
-  const MOBILE_TABS = [
-    { value: 'workspace', label: '工作台', icon: icon(ICONS.home) },
-    { value: 'chat', label: '对话', icon: icon(ICONS.chat) },
-    { value: 'assets', label: '资产', icon: icon(ICONS.grid) },
-    { value: 'plugins', label: '插件', icon: icon(ICONS.puzzle) },
-    { value: 'me', label: '我的', icon: icon(ICONS.user) }
-  ] as const;
-
-  /** 当前 Tab 归位到移动底栏的选中项（资产组聚合 mcp/skill/datasource）。 */
-  function mobileTabValue(): string | null {
-    if (tab === 'mcp' || tab === 'skill' || tab === 'datasource') return 'assets';
-    if (tab === 'workspace' || tab === 'chat' || tab === 'plugins' || tab === 'me')
-      return tab;
-    return null;
-  }
-
-  /**
-   * 移动抽屉事件桥：官方 SidebarProvider 的 openMobile 是内部 state（不收 props），
-   * Svelte 侧手势/菜单通过 window 事件驱动它；其开合变化再经 ah:mobile-drawer
-   * 事件回传 Svelte（驱动 body 滚动锁与镜像 state）。须挂在 provider 的
-   * React 子树内（useSidebar 读 context）。
-   */
-  function DrawerBridge() {
-    const sb = glisse.useSidebar();
-    useEffect(() => {
-      const toggle = () => sb.setOpenMobile(!sb.openMobile);
-      const close = () => sb.setOpenMobile(false);
-      const sync = () =>
-        window.dispatchEvent(
-          new CustomEvent('ah:mobile-drawer', {
-            detail: { open: sb.openMobile }
-          })
-        );
-      window.addEventListener('ah:drawer-toggle', toggle);
-      window.addEventListener('ah:drawer-close', close);
-      sync();
-      return () => {
-        window.removeEventListener('ah:drawer-toggle', toggle);
-        window.removeEventListener('ah:drawer-close', close);
-      };
-    });
-    return null;
-  }
-
-  /**
-   * 行内容按壳层状态渲染单一元素：收起图标轨 → glyph（短标）；
-   * 展开态 / 移动抽屉 → label（完整名）。状态由 Svelte 持有（sidebarCollapsed/
-   * drawerOpen），JS 直接决定渲染形态，不依赖 CSS 双态切换（跨 React/Svelte
-   * 样式表的优先级竞争在真实浏览器中不可控）。
-   */
-  function navRow(glyph: string, label: string): ReactNode {
-    const rail = sidebarCollapsed && !drawerOpen;
-    return createElement(
-      'span',
-      { className: rail ? 'gl-nav-glyph' : 'gl-nav-label' },
-      rail ? glyph : label
-    );
-  }
-
-  /** 侧栏 React 子树：品牌行 + 分组导航 + 插件导航 + 底部（主题/我的）。 */
-  const sidebarTree: ReactElement = $derived(buildSidebarTree());
-
-  function buildSidebarTree(): ReactElement {
-    const {
-      Sidebar,
-      SidebarHeader,
-      SidebarContent,
-      SidebarFooter,
-      SidebarGroup,
-      SidebarGroupLabel,
-      SidebarMenu,
-      SidebarMenuItem,
-      SidebarMenuButton,
-      SidebarMenuBadge,
-      SidebarTrigger
-    } = glisse;
-
-    const groups = tabGroups.map((g) =>
-      createElement(
-        SidebarGroup,
-        { key: `g-${g.group}` },
-        createElement(SidebarGroupLabel, null, g.title),
-        createElement(
-          SidebarMenu,
-          null,
-          ...g.items.map((t) =>
-            createElement(
-              SidebarMenuItem,
-              { key: t.id },
-              createElement(
-                SidebarMenuButton,
-                {
-                  value: t.id,
-                  tooltip: t.label,
-                  title: t.label,
-                  onClick: () => {
-                    setTab(t.id);
-                    closeDrawer();
-                  }
-                },
-                navRow(t.short, t.label)
-              )
-            )
-          )
-        )
-      )
-    );
-
-    const pluginItems = pluginTabs.map((t) => {
-      const unread =
-        reminderUnread.tabId === t.id ? reminderUnread.count : 0;
-      return createElement(
-        SidebarMenuItem,
-        { key: t.id },
-        createElement(
-          SidebarMenuButton,
-          {
-            value: t.id,
-            tooltip: t.label,
-            title: unread > 0 ? `${t.label}（${unread} 条未读提醒）` : t.label,
-            onClick: () => openPluginTab(t.id)
-          },
-          navRow(t.short, t.label)
-        ),
-        unread > 0
-          ? createElement(
-              SidebarMenuBadge,
-              null,
-              unread > 99 ? '99+' : String(unread)
-            )
-          : null
-      );
-    });
-
-    return createElement(
-      Sidebar,
-        {
-          collapsible: 'icon' as const,
-          value: tab,
-          onValueChange: (v: string) => {
-            if (v) {
-              setTab(v);
-              closeDrawer();
-            }
-          }
-        },
-      createElement(
-        SidebarHeader,
-        { className: 'ah-brand' },
-        createElement('span', { className: 'ah-brand-row' },
-          createElement('span', {
-            className: 'ah-brand-logo',
-            dangerouslySetInnerHTML: { __html: ICONS.logo },
-            'aria-hidden': true
-          }),
-          createElement(
-            'span',
-            { className: 'ah-brand-text' },
-            brand?.productName ?? 'Agent Harness'
-          )
-        ),
-        createElement(SidebarTrigger, {
-          title: sidebarCollapsed ? '展开侧边栏' : '收起侧边栏',
-          'aria-label': sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'
-        })
-      ),
-      createElement(
-        SidebarContent,
-        { className: 'ah-nav' },
-        ...groups,
-        pluginItems.length > 0
-          ? createElement(SidebarGroup, { key: 'g-plugins' },
-              createElement(SidebarGroupLabel, null, '插件'),
-              createElement(SidebarMenu, null, ...pluginItems))
-          : null
-      ),
-      createElement(
-        SidebarFooter,
-        { className: 'ah-side-foot' },
-        createElement(
-          SidebarMenu,
-          null,
-          createElement(
-            SidebarMenuItem,
-            null,
-            createElement(
-              SidebarMenuButton,
-              {
-                onClick: onToggleTheme,
-                title: theme === 'dark' ? '切换亮色主题' : '切换暗色主题'
-              },
-              navRow(theme === 'dark' ? '☾' : '☀', theme === 'dark' ? '暗色主题' : '亮色主题')
-            )
-          ),
-          createElement(
-            SidebarMenuItem,
-            null,
-            createElement(
-              SidebarMenuButton,
-              {
-                value: 'me',
-                tooltip: '我的',
-                onClick: () => {
-                  setTab('me');
-                  closeDrawer();
-                }
-              },
-              navRow('我', '我的')
-            )
-          )
-        )
-      )
-    );
-  }
-
-  /** SidebarProvider（壳布局）：折叠态与移动 overlay 全部受控桥接。 */
-  const providerProps = $derived({
-    open: !sidebarCollapsed,
-    onOpenChange: (o: boolean) => {
-      if (o === sidebarCollapsed) onToggleSidebar();
-    },
-    breakpoint: 768
-  });
-
-  /** 顶栏按钮 props（menu / refresh）。 */
-  const menuBtnProps = {
-    variant: 'glass' as const,
-    icon: icon(ICONS.menu),
-    'aria-label': '打开导航',
-    title: '打开导航',
-    onClick: () => onToggleDrawer(),
-    className: 'menu-btn'
-  };
-  const refreshBtnProps = $derived({
-    variant: 'glass' as const,
-    icon: icon(ICONS.refresh),
-    'aria-label': '刷新当前页',
-    title: '刷新当前页',
-    onClick: () => void onTopbarRefresh(),
-    className: `topbar-refresh${pageRefreshing ? ' spinning' : ''}`
-  });
-
-  /** 移动端底栏（glisse TabBar）。 */
-  const tabbarProps = $derived({
-    items: MOBILE_TABS,
-    value: mobileTabValue(),
-    onValueChange: (v: string) => {
-      if (v === 'assets') setMobileTab('mcp');
-      else if (v === 'workspace' || v === 'chat' || v === 'plugins' || v === 'me')
-        setMobileTab(v);
-    }
-  });
 </script>
 
-<!-- 壳层（glisse SidebarProvider 承担布局 + 折叠/移动 overlay 状态）。
-     外层 .shell-gestures 仅承载边缘滑动手势（display:contents 不参与布局）；
-     原 .shell 的布局类与 chat-mode 约束迁移到 provider（rest.class）。 -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class="shell-gestures"
+  class="shell ah-c{tab === 'chat' ? ' chat-mode' : ''}"
   ontouchstart={onTouchStart}
   ontouchmove={onEdgeTouchMove}
   ontouchend={onEdgeTouchEnd}
 >
-  <GlHost
-    comp={glisse.SidebarProvider}
-    rest={providerProps}
-    prepend={[createElement(DrawerBridge), sidebarTree]}
-    slotClass="lg-sidebar-inset main"
-    class={`shell ah-c${tab === 'chat' ? ' chat-mode' : ''}`}
+  <aside
+    class="sidebar{sidebarCollapsed ? ' collapsed' : ''}{drawerOpen ? ' open' : ''}"
   >
-    <!-- glisse Sidebar 的 React 子树由 prepend 承载（见 script buildSidebarTree）；
-         此 slot 为内容列（SidebarInset 角色）：顶栏 + 面板 + 移动底栏，Svelte 原生模板。 -->
-    <div class="main" bind:this={mainEl}>
-      <header class="topbar">
-        {#if tab !== 'chat'}
-          <GlComp comp={glisse.Button} rest={menuBtnProps} />
-        {/if}
-        <div class="state">
-          {#if serverState}
-            {#if globalRunning}
-              <span class="pill running">运行中</span>
-            {/if}
-          {:else}
-            <span class="pill err">{err ?? '连接中…'}</span>
+    <div class="brand">
+      <svg
+        class="logo"
+        viewBox="0 0 100 100"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M50 6 L84 20 L50 34 L16 20 Z" />
+        <path d="M50 36 L84 50 L50 64 L16 50 Z" />
+        <path d="M50 66 L84 80 L50 94 L16 80 Z" />
+      </svg>
+      <span class="brand-text">{brand?.productName ?? 'Agent Harness'}</span>
+      <button
+        class="sidebar-toggle"
+        title={sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'}
+        onclick={onToggleSidebar}
+        aria-label={sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'}
+      >
+        <svg
+          class="toggle-icon"
+          viewBox="0 0 16 14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="0.8" y="0.8" width="14.4" height="12.4" rx="2.4" />
+          <path d="M5.4 0.8v12.4" />
+        </svg>
+      </button>
+    </div>
+    <nav class="nav">
+      {#each tabGroups as g (g.group)}
+        <div class="nav-group-title">{g.title}</div>
+        {#each g.items as t (t.id)}
+          <button
+            class="nav-item{tab === t.id ? ' active' : ''}"
+            data-short={t.short}
+            title={t.label}
+            onclick={() => {
+              setTab(t.id);
+              closeDrawer();
+            }}
+          >
+            <span class="nav-text">{t.label}</span>
+          </button>
+        {/each}
+      {/each}
+    </nav>
+    {#if pluginTabs.length}
+      <div class="nav-sep"></div>
+      {#each pluginTabs as t (t.id)}
+        {@const unread = reminderUnread.tabId === t.id ? reminderUnread.count : 0}
+        <button
+          class="nav-item plugin{tab === t.id ? ' active' : ''}"
+          data-short={t.short}
+          title={unread > 0 ? `${t.label}（${unread} 条未读提醒）` : t.label}
+          onclick={() => openPluginTab(t.id)}
+        >
+          <span class="nav-text">{t.label}</span>
+          {#if unread > 0}
+            <span class="nav-dot" aria-label={`${unread} 条未读提醒`}
+              >{unread > 99 ? '99+' : unread}</span
+            >
           {/if}
-        </div>
-        <!-- 移动端显式刷新入口（桌面 CSS 隐藏）：与滚动位置无关。对话页有自己的
-             会话刷新路径、「我的」页无数据可刷，均不渲染。 -->
-        {#if tab !== 'chat' && tab !== 'me'}
-          <GlComp comp={glisse.Button} rest={refreshBtnProps} />
+        </button>
+      {/each}
+    {/if}
+    <div class="nav-spacer"></div>
+    <div class="sidebar-foot">
+      <button
+        bind:this={themeToggleBtn}
+        class="theme-toggle"
+        title={theme === 'dark' ? '切换亮色主题' : '切换暗色主题'}
+        onclick={onToggleTheme}
+      >
+        <span class="theme-text">{theme === 'dark' ? '暗色主题' : '亮色主题'}</span>
+        <span class="theme-icon">{theme === 'dark' ? '☾' : '☀'}</span>
+      </button>
+      <!-- 移动端账户口子节点，抽屉底部「我的」快速入口 -->
+      <button
+        class="nav-item nav-mine"
+        data-short="我"
+        title="我的"
+        onclick={() => {
+          setTab('me');
+          closeDrawer();
+        }}
+      >
+        <span class="nav-text">我的</span>
+      </button>
+    </div>
+  </aside>
+
+  <div
+    class="scrim{drawerOpen ? ' show' : ''}"
+    role="presentation"
+    onclick={() => closeDrawer()}
+  ></div>
+
+  <div class="main" bind:this={mainEl}>
+    <header class="topbar">
+      {#if tab !== 'chat'}
+        <button
+          class="menu-btn"
+          title="打开导航"
+          onclick={() => onToggleDrawer()}
+          aria-label="打开导航"
+        >
+          ☰
+        </button>
+      {/if}
+      <div class="state">
+        {#if serverState}
+          {#if globalRunning}
+            <span class="pill running">运行中</span>
+          {/if}
+        {:else}
+          <span class="pill err">{err ?? '连接中…'}</span>
         {/if}
-      </header>
+      </div>
+      <!-- 移动端显式刷新入口（桌面 CSS 隐藏）：与滚动位置无关。对话页有自己的
+           会话刷新路径、「我的」页无数据可刷，均不渲染。 -->
+      {#if tab !== 'chat' && tab !== 'me'}
+        <button
+          class="topbar-refresh{pageRefreshing ? ' spinning' : ''}"
+          title="刷新当前页"
+          aria-label="刷新当前页"
+          onclick={() => void onTopbarRefresh()}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+        </button>
+      {/if}
+    </header>
 
     <main class="content{tab === 'chat' ? ' chat' : ''}" bind:this={contentEl}>
       <Workspace bind:this={workspaceRef} visible={tab === 'workspace'} />
@@ -1086,13 +931,129 @@
 
     <!-- 品牌信息已收敛到「我的」页（移动端）与登录页，桌面内容区不再渲染品牌脚。 -->
 
-    <!-- 移动端底栏 Tab（≤760px 显示）：glisse TabBar（React 真组件，
-         玻璃浮动条 + 弹簧选中动画）。显隐由下方媒体查询控制。 -->
-    <div class="mobile-tabbar">
-      <GlComp comp={glisse.TabBar} rest={tabbarProps} />
+    <!-- 移动端底栏 Tab（≤760px 显示）：工作台/对话/资产/插件/我的 -->
+    <div class="mobile-tabbar" role="tablist">
+      <button
+        class="m-tab{tab === 'workspace' ? ' on' : ''}"
+        role="tab"
+        aria-selected={tab === 'workspace'}
+        onclick={() => setMobileTab('workspace')}
+        aria-label="工作台"
+      >
+        <span class="ti">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="8" height="8" rx="1.5" />
+            <rect x="13" y="3" width="8" height="5" rx="1.5" />
+            <rect x="13" y="10" width="8" height="11" rx="1.5" />
+            <rect x="3" y="13" width="8" height="8" rx="1.5" />
+          </svg>
+        </span>
+      </button>
+      <button
+        class="m-tab{tab === 'chat' ? ' on' : ''}"
+        role="tab"
+        aria-selected={tab === 'chat'}
+        onclick={() => setMobileTab('chat')}
+        aria-label="对话"
+      >
+        <span class="ti">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+            />
+            <path d="M8 9h8M8 13h5" />
+          </svg>
+        </span>
+      </button>
+      <button
+        class="m-tab{tab === 'mcp' || tab === 'skill' || tab === 'datasource'
+          ? ' on'
+          : ''}"
+        role="tab"
+        aria-selected={tab === 'mcp' || tab === 'skill' || tab === 'datasource'}
+        onclick={() => setMobileTab('mcp')}
+        aria-label="资产"
+      >
+        <span class="ti">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z" />
+            <path d="M4 7l8 4 8-4" />
+            <path d="M12 11v10" />
+          </svg>
+        </span>
+      </button>
+      <button
+        class="m-tab{tab === 'plugins' ? ' on' : ''}"
+        role="tab"
+        aria-selected={tab === 'plugins'}
+        onclick={() => setMobileTab('plugins')}
+        aria-label="插件"
+      >
+        <span class="ti">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M9 4h6a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2v1a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-1H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h2V6a2 2 0 0 1 2-2Z"
+            />
+            <path d="M12 4v2M12 18v2M4 12h2M18 12h2" />
+          </svg>
+        </span>
+      </button>
+      <button
+        class="m-tab{tab === 'me' ? ' on' : ''}"
+        role="tab"
+        aria-selected={tab === 'me'}
+        onclick={() => setMobileTab('me')}
+        aria-label="我的"
+      >
+        <span class="ti">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M5 20a7 7 0 0 1 14 0" />
+          </svg>
+        </span>
+      </button>
     </div>
-    </div>
-  </GlHost>
+  </div>
 </div>
 
 <style>
@@ -1101,8 +1062,69 @@
     display: none !important;
   }
 
-  /* 对话 Tab 外壳锁定（原 chatShellCss）——锚定模板内 .main/.topbar/.content。 */
+  /* 插件 Tab 的未读提醒红点徽标（原 navDotCss）。 */
+  .nav-dot {
+    flex: none;
+    margin-left: auto;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--ah-danger, #e5484d);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  /* 收起态：只剩短标签、宽度紧张，退化为右上角的小圆点（隐去数字，只表「有未读」）。 */
+  .sidebar.collapsed .nav-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    margin-left: 0;
+    width: 8px;
+    min-width: 8px;
+    height: 8px;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+  }
+
+  /* 桌面端恢复 :host 视口锁定（原 desktopShellCss）。 */
+  @media (min-width: 761px) and (min-height: 761px) {
+    .ah-c {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+  }
+
+  /* 移动端顶层壳 :host 覆盖（原 mobileShellCss，仅作用于应用壳根）。 */
+  @media (max-width: 760px), (orientation: landscape) and (max-height: 760px) {
+    .ah-c {
+      /* 底部固定栏高度：单一来源，供 .content 底部留白引用。
+         自定义属性从应用壳根沿 DOM 向下继承，面板内的 calc(var(--ah-tabbar-h))
+         消费不受影响（继承跨边界——Svelte 无 shadow，天然成立）。 */
+      --ah-tabbar-h: calc(48px + env(safe-area-inset-bottom, 0px));
+      height: auto;
+      min-height: 100dvh;
+      overflow: visible;
+    }
+  }
+
+  /* 对话 Tab 外壳锁定（原 chatShellCss）。 */
   @media (max-width: 900px), (orientation: landscape) and (max-height: 760px) {
+    .shell.chat-mode {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: row;
+      overflow: hidden;
+    }
     .shell.chat-mode .main {
       display: flex;
       flex-direction: column;
@@ -1112,13 +1134,94 @@
     .shell.chat-mode .topbar {
       display: none;
     }
+    /* 移动端对话页：隐藏刷新按钮，仅留状态与菜单，节省竖向空间 */
+    .shell.chat-mode .topbar .ghost {
+      display: none;
+    }
     .shell.chat-mode .content {
       flex: 1 1 auto;
       min-height: 0;
       overflow: hidden;
+      /* 固定底栏 Tab 总高 = 48px + safe-area；chat height:100% 占满
+         content-box，composer 落在 content-box 底部。要让输入框与底栏之间
+         有 ~16px 呼吸距离 → 留白 = 48px（与共享样式 .content 一致）。 */
       padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
     }
-    .shell.chat-mode .mobile-tabbar {
+  }
+
+  /* 移动端下拉刷新指示器（原 ptrCss）：指示器由 PullToRefreshController 动态挂载到
+     .main，不在本组件模板中，故用 :global。仅触摸手势触发，桌面无副作用。 */
+  :global(.ptr-indicator) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--ah-text-dim, #8b93a7);
+    font-size: 13px;
+    z-index: 25;
+    pointer-events: none;
+    background: transparent;
+  }
+  :global(.ptr-indicator .ptr-spin) {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--ah-border, #3a3f4b);
+    border-top-color: var(--ah-accent, #4c8dff);
+    border-radius: 50%;
+    animation: ptr-spin 0.7s linear infinite;
+  }
+  @keyframes ptr-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.ptr-indicator .ptr-spin) {
+      animation-duration: 1.4s;
+    }
+  }
+  /* 顶栏显式刷新按钮（移动端显示）：下拉刷新要求页面在顶部，用户浏览到
+     看板中部时没有刷新出口 —— 该按钮提供与滚动位置无关的可靠刷新入口。
+     桌面隐藏（无下拉刷新预期，各面板自带刷新入口）。 */
+  .topbar-refresh {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ah-radius-sm);
+    background: var(--ah-surface-2);
+    border: 1px solid var(--ah-border);
+    color: var(--ah-text-muted);
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+  .topbar-refresh:hover {
+    color: var(--ah-text);
+    border-color: var(--ah-accent);
+  }
+  .topbar-refresh svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+  /* 顶栏刷新按钮点击后的旋转反馈：加载期间持续旋转，提示刷新已在进行 */
+  .topbar-refresh.spinning svg {
+    animation: ptr-spin 0.7s linear infinite;
+  }
+  @media (min-width: 761px) {
+    .topbar-refresh {
       display: none;
     }
   }

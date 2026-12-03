@@ -24,36 +24,6 @@ type DrawerInst = ReturnType<typeof mount<DrawerProps, Record<string, any>>>;
 /** 本文件挂载过的组件实例：afterEach 统一卸载（清 window 监听等副作用）。 */
 const insts: Record<string, unknown>[] = [];
 
-/**
- * matchMedia stub（jsdom 无 matchMedia；glisse Dialog / ah-drawer 断点均依赖）。
- * 与 password-dialog-form.test.ts 同款实现：记录 query、可捕获 change 监听。
- */
-function installMatchMedia(initialMatches: boolean): void {
-  const listeners: Array<() => void> = [];
-  let matches = initialMatches;
-  const mql = () =>
-    ({
-      get matches() {
-        return matches;
-      },
-      media: '',
-      addEventListener: (_t: string, fn: () => void) => listeners.push(fn),
-      removeEventListener: (_t: string, fn: () => void) => {
-        const i = listeners.indexOf(fn);
-        if (i >= 0) listeners.splice(i, 1);
-      },
-      addListener: (fn: () => void) => listeners.push(fn),
-      removeListener: (fn: () => void) => {
-        const i = listeners.indexOf(fn);
-        if (i >= 0) listeners.splice(i, 1);
-      }
-    }) as unknown as MediaQueryList;
-  (globalThis as Record<string, unknown>).matchMedia = ((q: string) => {
-    void q;
-    return mql();
-  }) as unknown as typeof matchMedia;
-}
-
 /** 挂载一个 ah-drawer（target=document.body，light DOM 可直接查询）。 */
 function mountDrawer(
   props: Partial<DrawerProps> = {}
@@ -70,8 +40,6 @@ describe('mac-ui 适配层测试', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     document.documentElement.setAttribute('data-theme', 'dark');
-    // jsdom 无 matchMedia：glisse Dialog / ah-drawer 均依赖，先注入 stub
-    installMatchMedia(false);
   });
 
   afterEach(() => {
@@ -85,6 +53,85 @@ describe('mac-ui 适配层测试', () => {
       expect(customElements.get('mac-confirm')).toBeTruthy();
       expect(customElements.get('mac-button')).toBeTruthy();
     });
+  });
+
+  describe('AhModal.confirm()', () => {
+    it('确认返回 true', async () => {
+      const p = AhModal.confirm({ variant: 'confirm', title: '确认' });
+      await new Promise(r => setTimeout(r, 100));
+      const confirm = document.querySelector('mac-confirm') as MacConfirm;
+      expect(confirm).toBeTruthy();
+      const okBtn = confirm?.shadowRoot?.querySelector('[part="ok-button"]') as HTMLElement;
+      if (okBtn) okBtn.click();
+      else confirm?.dispatchEvent(new CustomEvent('mac-confirm-ok'));
+      const result = await p;
+      expect(result).toBe(true);
+      expect(document.querySelector('mac-confirm')).toBeFalsy();
+    }, 10000);
+
+    it('warning + danger 变体', async () => {
+      const p = AhModal.confirm({ variant: 'warning', danger: true, title: '删除', confirmText: '删除' });
+      await new Promise(r => setTimeout(r, 100));
+      const confirm = document.querySelector('mac-confirm') as MacConfirm;
+      expect(confirm?.danger).toBe(true);
+      expect(confirm?.confirmText).toBe('删除');
+      confirm?.dispatchEvent(new CustomEvent('mac-confirm-cancel'));
+      await p;
+    }, 10000);
+
+    it('关闭返回 false', async () => {
+      const p = AhModal.confirm({ title: '测试' });
+      await new Promise(r => setTimeout(r, 100));
+      const confirm = document.querySelector('mac-confirm') as MacConfirm;
+      confirm?.dispatchEvent(new CustomEvent('mac-confirm-close'));
+      const result = await p;
+      expect(result).toBe(false);
+    }, 10000);
+  });
+
+  describe('AhModal.prompt()', () => {
+    it('返回输入值', async () => {
+      const p = AhModal.prompt({ title: '重命名', inputValue: 'test-name' });
+      await new Promise(r => setTimeout(r, 100));
+      const confirm = document.querySelector('mac-confirm') as MacConfirm;
+      const input = confirm?.querySelector('input');
+      expect(input?.value).toBe('test-name');
+      confirm?.dispatchEvent(new CustomEvent('mac-confirm-ok'));
+      const result = await p;
+      expect(result).toBe('test-name');
+    }, 10000);
+
+    it('取消返回 null', async () => {
+      const p = AhModal.prompt({ title: '输入' });
+      await new Promise(r => setTimeout(r, 100));
+      const confirm = document.querySelector('mac-confirm') as MacConfirm;
+      confirm?.dispatchEvent(new CustomEvent('mac-confirm-cancel'));
+      const result = await p;
+      expect(result).toBeNull();
+    }, 10000);
+
+    it('input 值修改后返回新值', async () => {
+      const p = AhModal.prompt({ title: '输入', inputValue: '' });
+      await new Promise(r => setTimeout(r, 100));
+      const confirm = document.querySelector('mac-confirm') as MacConfirm;
+      const input = confirm?.querySelector('input') as HTMLInputElement;
+      input.value = 'new-value';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      confirm?.dispatchEvent(new CustomEvent('mac-confirm-ok'));
+      const result = await p;
+      expect(result).toBe('new-value');
+    }, 10000);
+  });
+
+  describe('AhModal.alert()', () => {
+    it('resolve void', async () => {
+      const p = AhModal.alert({ title: '提示' });
+      await new Promise(r => setTimeout(r, 100));
+      const confirm = document.querySelector('mac-confirm') as MacConfirm;
+      confirm?.dispatchEvent(new CustomEvent('mac-confirm-ok'));
+      const result = await p;
+      expect(result).toBeUndefined();
+    }, 10000);
   });
 
   describe('AhDrawer 渲染', () => {
@@ -351,33 +398,33 @@ describe('mac-ui 适配层测试', () => {
 
     it('命令式 AhModal.confirm()：收到信号视为取消，resolve false 并移除弹框', async () => {
       const p = AhModal.confirm({ variant: 'confirm', title: '确认' });
-      await new Promise((r) => setTimeout(r, 50));
-      expect(document.querySelector('[data-ah-glisse-modal] .lg-dialog')).toBeTruthy();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(document.querySelector('mac-confirm')).toBeTruthy();
 
       signalRouteChange();
 
       expect(await p).toBe(false);
-      expect(document.querySelector('[data-ah-glisse-modal]')).toBeFalsy();
+      expect(document.querySelector('mac-confirm')).toBeFalsy();
     }, 10000);
 
     it('命令式 AhModal.prompt()：收到信号 resolve null 并移除弹框', async () => {
       const p = AhModal.prompt({ title: '输入' });
-      await new Promise((r) => setTimeout(r, 50));
+      await new Promise((r) => setTimeout(r, 0));
       signalRouteChange();
 
       expect(await p).toBeNull();
-      expect(document.querySelector('[data-ah-glisse-modal]')).toBeFalsy();
+      expect(document.querySelector('mac-confirm')).toBeFalsy();
     }, 10000);
 
     it('命令式 AhModal.alert()：收到信号 resolve 并移除弹框', async () => {
       const p = AhModal.alert({ title: '提示' });
-      await new Promise((r) => setTimeout(r, 50));
-      expect(document.querySelector('[data-ah-glisse-modal] .lg-dialog')).toBeTruthy();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(document.querySelector('mac-confirm')).toBeTruthy();
 
       signalRouteChange();
 
       await expect(p).resolves.toBeUndefined();
-      expect(document.querySelector('[data-ah-glisse-modal]')).toBeFalsy();
+      expect(document.querySelector('mac-confirm')).toBeFalsy();
     }, 10000);
   });
 
@@ -402,21 +449,20 @@ describe('mac-ui 适配层测试', () => {
       }
     });
 
-    it('命令式：glisse Dialog 走 data-theme CSS 变量，无需 JS 下发主题', async () => {
+    it('命令式：confirm 弹框挂在 body 上也能拿到主题并跟随切换', async () => {
       document.documentElement.setAttribute('data-theme', 'dark');
       const p = AhModal.confirm({ variant: 'confirm', title: '确认' });
-      await new Promise((r) => setTimeout(r, 50));
-      const dialog = document.querySelector('[data-ah-glisse-modal] .lg-dialog');
-      expect(dialog).toBeTruthy();
-      // glisse 的 --lg-* 变量挂在 :root[data-theme] 上 —— 挂在 body 的弹框
-      // 经 CSS 继承自动拿到主题，无 JS 适配层
-      expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-      document.documentElement.setAttribute('data-theme', 'light');
-      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+      await new Promise((r) => setTimeout(r, 0));
+      const confirm = document.querySelector('mac-confirm') as MacConfirm;
+      expect(confirm).toBeTruthy();
+      expect(confirm?.theme).toBe('dark');
 
-      // 点击确认（React 合成事件 → actions 里的 filled 按钮）
-      const okBtn = Array.from(document.querySelectorAll('[data-ah-glisse-modal] .lg-dialog button')).find((b) => b.textContent === '确定');
-      okBtn?.click();
+      // 弹框打开时切主题 → 跟随（「暗色下打开、切浅色」的场景）
+      document.documentElement.setAttribute('data-theme', 'light');
+      window.dispatchEvent(new CustomEvent('ah:theme-changed'));
+      expect(confirm?.theme).toBe('light');
+
+      confirm?.dispatchEvent(new CustomEvent('mac-confirm-ok'));
       expect(await p).toBe(true);
       document.documentElement.setAttribute('data-theme', 'dark');
     });
@@ -426,11 +472,10 @@ describe('mac-ui 适配层测试', () => {
     it('命令式 confirm 弹框尺寸预设正确', async () => {
       for (const [size, expected] of [['sm', '360px'], ['md', '480px'], ['lg', '640px']] as const) {
         const p = AhModal.confirm({ variant: 'confirm', title: '尺寸', size });
-        await new Promise((r) => setTimeout(r, 50));
-        const dialog = document.querySelector('[data-ah-glisse-modal] .lg-dialog') as HTMLElement;
-        expect(dialog?.style.width).toBe(expected);
-        const cancelBtn = Array.from(dialog.querySelectorAll('button')).find((b) => b.textContent === '取消');
-        cancelBtn?.click();
+        await new Promise(r => setTimeout(r, 100));
+        const confirm = document.querySelector('mac-confirm') as MacConfirm;
+        expect(confirm?.width).toBe(expected);
+        confirm?.dispatchEvent(new CustomEvent('mac-confirm-cancel'));
         await p;
       }
     }, 10000);
@@ -455,24 +500,24 @@ describe('mac-ui 适配层测试', () => {
 
     it('命令式 modal 确认后 DOM 清理', async () => {
       const p = AhModal.confirm({ variant: 'confirm', title: '确认' });
-      await new Promise((r) => setTimeout(r, 50));
-      expect(document.querySelector('[data-ah-glisse-modal] .lg-dialog')).toBeTruthy();
-      const okBtn = Array.from(document.querySelectorAll('[data-ah-glisse-modal] .lg-dialog button')).find((b) => b.textContent === '确定');
-      okBtn?.click();
+      await new Promise(r => setTimeout(r, 100));
+      expect(document.querySelector('mac-confirm')).toBeTruthy();
+      const confirm = document.querySelector('mac-confirm') as MacConfirm;
+      confirm?.dispatchEvent(new CustomEvent('mac-confirm-ok'));
       await p;
-      await new Promise((r) => setTimeout(r, 20));
-      expect(document.querySelector('[data-ah-glisse-modal]')).toBeFalsy();
+      expect(document.querySelector('mac-confirm')).toBeFalsy();
     }, 10000);
   });
 
   describe('无障碍', () => {
-    it('命令式 confirm 弹框（glisse Dialog）原生 dialog 语义', async () => {
+    it('命令式 confirm 弹框内的 mac-confirm 有 ARIA', async () => {
       const p = AhModal.confirm({ variant: 'confirm', title: '测试' });
-      await new Promise((r) => setTimeout(r, 50));
-      const dialog = document.querySelector('[data-ah-glisse-modal] dialog');
-      expect(dialog).toBeTruthy();
-      const cancelBtn = Array.from(document.querySelectorAll('[data-ah-glisse-modal] button')).find((b) => b.textContent === '取消');
-      cancelBtn?.click();
+      await new Promise(r => setTimeout(r, 100));
+      const confirm = document.querySelector('mac-confirm') as MacConfirm;
+      expect(confirm).toBeTruthy();
+      const container = confirm?.shadowRoot?.querySelector('[part="container"]');
+      expect(container).toBeTruthy();
+      confirm?.dispatchEvent(new CustomEvent('mac-confirm-cancel'));
       await p;
     }, 10000);
 
