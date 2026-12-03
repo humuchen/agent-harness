@@ -859,7 +859,7 @@
   .ah-c[data-theme='light'] .login-wrap {
     background: linear-gradient(
       135deg,
-      rgba(0, 145, 255, 0.16) 0%,
+      rgba(0, 102, 230, 0.16) 0%,
       rgba(217, 235, 255, 0.55) 55%,
       #fff 100%
     );
@@ -937,12 +937,12 @@
   .ah-c[data-theme='light'] .tech-grid {
     background-image: linear-gradient(
         to right,
-        rgba(0, 145, 255, 0.16) 1px,
+        rgba(0, 102, 230, 0.16) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        rgba(0, 145, 255, 0.16) 1px,
+        rgba(0, 102, 230, 0.16) 1px,
         transparent 1px
       );
     opacity: 0.55;
@@ -995,12 +995,12 @@
   .ah-c[data-theme='light'] .grid-floor::before {
     background-image: linear-gradient(
         to right,
-        rgba(0, 145, 255, 0.26) 1px,
+        rgba(0, 102, 230, 0.26) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        rgba(0, 145, 255, 0.26) 1px,
+        rgba(0, 102, 230, 0.26) 1px,
         transparent 1px
       );
   }
@@ -1035,9 +1035,9 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(0, 145, 255, 0.06) 36%,
-      rgba(0, 145, 255, 0.2) 50%,
-      rgba(0, 145, 255, 0.06) 64%,
+      rgba(0, 102, 230, 0.06) 36%,
+      rgba(0, 102, 230, 0.2) 50%,
+      rgba(0, 102, 230, 0.06) 64%,
       transparent 100%
     );
   }
@@ -1219,7 +1219,7 @@
   .ah-c[data-theme='light'] .card-halo {
     background: radial-gradient(
       circle,
-      rgba(0, 145, 255, 0.14) 0%,
+      rgba(0, 102, 230, 0.14) 0%,
       transparent 70%
     );
   }
@@ -1259,8 +1259,8 @@
   }
   .ah-c[data-theme='light'] .brand-mark .logo {
     color: var(--ah-accent);
-    filter: drop-shadow(0 0 8px rgba(0, 145, 255, 0.35))
-      drop-shadow(0 0 16px rgba(0, 145, 255, 0.22));
+    filter: drop-shadow(0 0 8px rgba(0, 102, 230, 0.35))
+      drop-shadow(0 0 16px rgba(0, 102, 230, 0.22));
   }
   .brand-ver {
     font-family: var(--ah-font-mono);
@@ -1310,8 +1310,8 @@
       0 0 32px color-mix(in srgb, var(--ah-accent) 20%, transparent);
   }
   .ah-c[data-theme='light'] .brand-title {
-    text-shadow: 0 0 4px rgba(0, 145, 255, 0.35),
-      0 0 12px rgba(0, 145, 255, 0.22), 0 0 24px rgba(0, 145, 255, 0.12);
+    text-shadow: 0 0 4px rgba(0, 102, 230, 0.35),
+      0 0 12px rgba(0, 102, 230, 0.22), 0 0 24px rgba(0, 102, 230, 0.12);
   }
   .brand-sub {
     color: var(--ah-text-muted);
@@ -1384,11 +1384,11 @@
   }
   .ah-c[data-theme='light'] .auth-card {
     background: rgba(255, 255, 255, 0.78);
-    border-color: rgba(0, 145, 255, 0.22);
+    border-color: rgba(0, 102, 230, 0.22);
     box-shadow: 0 1px 2px rgba(10, 16, 26, 0.06),
       0 24px 60px rgba(10, 16, 26, 0.1),
-      inset 0 0 0 1px rgba(0, 145, 255, 0.32),
-      0 0 30px rgba(0, 145, 255, 0.16);
+      inset 0 0 0 1px rgba(0, 102, 230, 0.32),
+      0 0 30px rgba(0, 102, 230, 0.16);
   }
   .auth-card h1 {
     font-family: var(--ah-font-display);

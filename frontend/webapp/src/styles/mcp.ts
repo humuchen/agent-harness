@@ -9,15 +9,14 @@ export const mcp = `
     font-family: var(--ah-font-mono);
     word-break: break-all;
   }
-  /* 预设市场卡片条目：Glisse 卡片 —— 细描边 + 柔和投影（替代重黑影） */
+  /* 预设市场卡片条目 */
   .preset {
     list-style: none;
     margin: 0 0 14px !important;
     padding: 12px 14px;
     background: var(--ah-surface-1);
-    border: 1px solid var(--ah-border);
     border-radius: var(--ah-radius-md);
-    box-shadow: 0 1px 3px var(--ah-drop);
+    box-shadow: rgba(0, 0, 0, 0.3) 0 3px 15px;
   }
   .preset-head {
     display: flex;

@@ -16,10 +16,10 @@ export const extras = `
       font-size: 12px;
       font-weight: 500;
       font-family: inherit;
-      color: var(--ah-accent);
+      color: var(--ah-accent, #2997ff);
       background: color-mix(
         in srgb,
-        var(--ah-accent) 6%,
+        var(--ah-accent, #2997ff) 6%,
         var(--ah-surface-2)
       );
       border: 1px solid var(--ah-border);
@@ -33,14 +33,14 @@ export const extras = `
       background: var(--ah-surface-2);
     }
     .extra-btn:hover {
-      border-color: var(--ah-accent);
+      border-color: var(--ah-accent, #2997ff);
     }
     .extra-btn.active {
-      color: var(--ah-accent);
-      border-color: var(--ah-accent);
+      color: var(--ah-accent, #2997ff);
+      border-color: var(--ah-accent, #2997ff);
       background: color-mix(
         in srgb,
-        var(--ah-accent) 14%,
+        var(--ah-accent, #2997ff) 14%,
         var(--ah-surface-2)
       );
     }
@@ -90,7 +90,7 @@ export const extras = `
       height: 17px;
     }
     .menu-btn:hover {
-      border-color: var(--ah-accent);
+      border-color: var(--ah-accent, #2997ff);
     }
     /* 新对话按钮：桌面隐藏（会话列表抽屉内有「＋ 新对话」入口），移动端顶栏启用（见 responsive.ts） */
     .new-chat-btn {
@@ -112,7 +112,7 @@ export const extras = `
       height: 19px;
     }
     .new-chat-btn:hover {
-      color: var(--ah-accent);
+      color: var(--ah-accent, #2997ff);
     }
     .scrim {
       display: none;

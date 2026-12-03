@@ -13,16 +13,13 @@ export const mobileDrawer = `
     font-size: 18px;
     line-height: 1;
     border-radius: var(--ah-radius-sm);
-    background: var(--ah-glass);
-    box-shadow: inset 0 0 0 0.5px var(--ah-rim), inset 0 1px 1px var(--ah-shine);
-    border: none;
+    background: var(--ah-surface-2);
+    border: 1px solid var(--ah-border);
     color: var(--ah-text);
     cursor: pointer;
-    transition: background 0.18s ease, box-shadow 0.18s ease;
   }
   .menu-btn:hover {
-    background: var(--ah-glass-active);
-    box-shadow: inset 0 0 0 0.5px var(--ah-rim-strong), inset 0 1px 1px var(--ah-shine);
+    border-color: var(--ah-accent);
   }
   .scrim {
     display: none;

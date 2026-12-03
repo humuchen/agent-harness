@@ -667,7 +667,7 @@
   }
   .badge.multi {
     color: var(--ah-accent);
-    background: var(--ah-accent-soft);
+    background: var(--ah-accent-soft, rgba(41, 151, 255, 0.15));
   }
   .warn {
     font-size: 12px;

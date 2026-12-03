@@ -207,7 +207,7 @@
     backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
     border: 1px solid var(--ah-rim);
     border-radius: var(--ah-radius-lg, 12px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
     overflow: hidden;
     padding: 6px;
     box-sizing: border-box;
@@ -244,7 +244,7 @@
   .item.selected {
     background: color-mix(
       in srgb,
-      var(--ah-accent) 14%,
+      var(--ah-accent, #2997ff) 14%,
       transparent
     );
   }
@@ -255,7 +255,7 @@
     color: var(--ah-text-muted);
   }
   .item.selected svg {
-    color: var(--ah-accent);
+    color: var(--ah-accent, #2997ff);
   }
   .item .name {
     flex: 1 1 auto;
@@ -266,7 +266,7 @@
   }
   .item .check {
     flex-shrink: 0;
-    color: var(--ah-accent);
+    color: var(--ah-accent, #2997ff);
     font-size: 14px;
   }
 

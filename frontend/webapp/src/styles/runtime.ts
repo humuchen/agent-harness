@@ -188,11 +188,11 @@ export const runtime = `
     color: var(--ah-accent);
   }
   .trace-block.tool .tb-tag {
-    background: var(--ah-success-soft);
+    background: rgba(48, 209, 88, 0.15);
     color: var(--ah-success);
   }
   .trace-block.tool-result .tb-tag {
-    background: var(--ah-success-soft);
+    background: rgba(48, 209, 88, 0.1);
     color: var(--ah-text-muted);
   }
   .trace-block.warn .tb-tag {

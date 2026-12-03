@@ -34,7 +34,7 @@ export const messageBubble = `
     }
     .bubble {
       padding: 12px 14px;
-      border-radius: 16px;
+      border-radius: 14px;
       line-height: 1.65;
       font-size: 14px;
       max-width: 745px;
@@ -54,29 +54,16 @@ export const messageBubble = `
       // border: 1px solid var(--ah-border);
       border-top-left-radius: 4px;
     }
-    /* Glisse 会话气泡：己方消息为 accent 实底 + 白字（var(--ah-accent-strong) 底，iMessage 风格）；
-       富文本子元素在实底上改用半透明白，保证可读性。 */
     .msg.user .bubble {
-      background: var(--ah-accent);
-      color: #fff;
+      background: color-mix(
+        in srgb,
+        var(--ah-accent, #2997ff) 14%,
+        var(--ah-surface-2)
+      );
       border-top-right-radius: 4px;
     }
-    .msg.user .bubble .msg-text {
-      color: #fff;
-    }
-    .msg.user .bubble .msg-text.placeholder {
-      color: rgba(255, 255, 255, 0.85);
-    }
-    .msg.user .bubble code {
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-    }
-    .msg.user .bubble a {
-      color: #fff;
-      text-decoration: underline;
-    }
     .msg.assistant.error .bubble {
-      border-color: var(--ah-danger);
+      border-color: var(--ah-danger, #e24b4a);
     }
     /* ---- 用户消息悬停操作（复制 / 编辑）---- */
     .msg {
@@ -143,7 +130,7 @@ export const messageBubble = `
       max-height: 200px;
       resize: vertical;
       padding: 8px 10px;
-      border: 1px solid var(--ah-accent);
+      border: 1px solid var(--ah-accent, #2997ff);
       border-radius: 8px;
       background: var(--ah-surface-1);
       color: var(--ah-text);
@@ -173,8 +160,8 @@ export const messageBubble = `
       color: var(--ah-text);
     }
     .edit-btn.primary {
-      background: var(--ah-accent);
-      border-color: var(--ah-accent);
+      background: var(--ah-accent, #2997ff);
+      border-color: var(--ah-accent, #2997ff);
       color: #fff;
     }
     .edit-btn.primary:hover {
@@ -217,7 +204,7 @@ export const messageBubble = `
       height: 13px;
     }
     .assistant-copy.done {
-      color: var(--ah-success);
+      color: var(--ah-ok, #34a853);
     }
     .msg-text {
       font-size: 14px;
@@ -254,11 +241,11 @@ export const messageBubble = `
     .reasoning {
       margin-bottom: 10px;
       border: 1px solid var(--ah-border);
-      border-left: 3px solid var(--ah-accent);
+      border-left: 3px solid var(--ah-accent, #2997ff);
       border-radius: 10px;
       background: color-mix(
         in srgb,
-        var(--ah-accent) 7%,
+        var(--ah-accent, #2997ff) 7%,
         var(--ah-surface-2)
       );
       overflow: hidden;
@@ -268,7 +255,7 @@ export const messageBubble = `
       padding: 9px 12px;
       font-size: 12.5px;
       font-weight: 600;
-      color: var(--ah-accent);
+      color: var(--ah-accent, #2997ff);
       list-style: none;
       display: flex;
       align-items: center;
@@ -334,7 +321,7 @@ export const messageBubble = `
     }
     .tool-summary-title svg {
       flex-shrink: 0;
-      color: var(--ah-accent);
+      color: var(--ah-accent, #2997ff);
       opacity: 0.8;
     }
     /* 内嵌工具卡（在 reasoning body 内） */
@@ -369,18 +356,18 @@ export const messageBubble = `
       flex-shrink: 0;
       background: color-mix(
         in srgb,
-        var(--ah-accent) 12%,
+        var(--ah-accent, #2997ff) 12%,
         transparent
       );
-      color: var(--ah-accent);
+      color: var(--ah-accent, #2997ff);
     }
     .inner-tool.errored .itag {
       background: color-mix(
         in srgb,
-        var(--ah-danger) 12%,
+        var(--ah-danger, #e24b4a) 12%,
         transparent
       );
-      color: var(--ah-danger);
+      color: var(--ah-danger, #e24b4a);
     }
     .inner-tool .iname {
       flex: 1;
@@ -411,7 +398,7 @@ export const messageBubble = `
       width: 4px;
       height: 4px;
       border-radius: 50%;
-      background: var(--ah-accent);
+      background: var(--ah-accent, #2997ff);
       animation: blinkdot 1.2s infinite ease-in-out;
     }
     .reasoning .thinking i:nth-child(2) {
@@ -455,7 +442,7 @@ export const messageBubble = `
       display: none;
     }
     .tool .tag {
-      color: var(--ah-accent);
+      color: var(--ah-accent, #2997ff);
       font-weight: 500;
       flex-shrink: 0;
     }
@@ -499,6 +486,6 @@ export const messageBubble = `
       border-top: 1px dashed var(--ah-border);
     }
     .tool.errored .tag {
-      color: var(--ah-danger);
+      color: var(--ah-danger, #e24b4a);
     }
 `;

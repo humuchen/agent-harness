@@ -1014,10 +1014,10 @@
     max-width: 46vw;
   }
   .trigger:hover {
-    background: var(--ah-active);
+    background: rgba(125, 125, 125, 0.18);
   }
   .trigger:active {
-    background: var(--ah-active);
+    background: rgba(125, 125, 125, 0.28);
   }
   .trigger .name {
     font-size: 13px;
@@ -1106,7 +1106,7 @@
     backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
     border: 1px solid var(--ah-rim);
     border-radius: 14px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1121,14 +1121,14 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: var(--ah-surface-3, var(--ah-hover));
+    background: var(--ah-surface-3, rgba(125, 125, 125, 0.1));
     border: 1px solid var(--ah-border, #2a2a2a);
     border-radius: 10px;
     padding: 7px 10px;
     transition: border-color 0.15s ease;
   }
   .panel-head .search:focus-within {
-    border-color: var(--ah-accent);
+    border-color: var(--ah-accent, #2997ff);
   }
   .panel-head .search > svg {
     width: 15px;
@@ -1172,13 +1172,13 @@
     user-select: none;
   }
   .item:hover {
-    background: var(--ah-hover);
+    background: rgba(125, 125, 125, 0.12);
   }
   /* 选中态：低饱和强调色背景 + 左侧 3px 强调线（inset，不挤压布局），
     避免原先「红色描边」易被误读为错误提示的观感；明暗主题自适应。 */
   .item.active {
-    background: var(--ah-accent-soft);
-    box-shadow: inset 3px 0 0 0 var(--ah-accent);
+    background: var(--ah-accent-soft, rgba(41, 151, 255, 0.14));
+    box-shadow: inset 3px 0 0 0 var(--ah-accent, #2997ff);
   }
   .item.active:hover {
     background: color-mix(in srgb, var(--ah-accent) 20%, transparent);
@@ -1224,7 +1224,7 @@
   }
   .footer button:hover {
     color: var(--ah-text);
-    background: var(--ah-hover);
+    background: rgba(125, 125, 125, 0.1);
   }
   .footer button + button {
     border-left: 1px solid var(--ah-border, #2a2a2a);
@@ -1248,7 +1248,7 @@
     font-size: 13px;
   }
   .add-row input:focus {
-    border-color: var(--ah-accent);
+    border-color: var(--ah-accent, #2997ff);
   }
   /* 编辑态下「已保存 Key 不回显，留空即保留」的辅助提示。 */
   .add-row .hint {
@@ -1316,14 +1316,14 @@
   .item.custom-item.active {
     background: color-mix(
       in srgb,
-      var(--ah-accent) 16%,
+      var(--ah-accent, #2997ff) 16%,
       var(--ah-surface-2, #1c1c1c)
     );
   }
   .item.custom-item.active:hover {
     background: color-mix(
       in srgb,
-      var(--ah-accent) 24%,
+      var(--ah-accent, #2997ff) 24%,
       var(--ah-surface-2, #1c1c1c)
     );
   }
@@ -1379,7 +1379,7 @@
   }
   .custom-icon-btn:hover {
     color: var(--ah-text);
-    background: var(--ah-hover);
+    background: rgba(125, 125, 125, 0.15);
   }
   .custom-icon-btn.delete:hover {
     color: var(--ah-danger);

@@ -319,9 +319,9 @@
     -webkit-backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
     backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
     color: var(--ah-text);
-    border: 1px solid var(--ah-rim);
+    border: 1px solid var(--ah-border);
     border-radius: var(--ah-radius-lg);
-    box-shadow: var(--ah-shadow-modal);
+    box-shadow: var(--ah-shadow);
     overflow: hidden;
     animation: ahpd-pop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
   }

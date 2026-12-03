@@ -390,12 +390,12 @@
   pre { background: #f5f5f7; padding: 12px 14px; border-radius: 10px; overflow: auto; }
   code { background: #f0f0f2; padding: 1px 5px; border-radius: 5px; font-size: 0.92em; }
   pre code { background: none; padding: 0; }
-  blockquote { border-left: 3px solid #0091ff; margin: 12px 0; padding: 4px 14px; color: #555; background: #f7faff; }
+  blockquote { border-left: 3px solid #2997ff; margin: 12px 0; padding: 4px 14px; color: #555; background: #f7faff; }
   table { border-collapse: collapse; width: 100%; margin: 12px 0; } th, td { border: 1px solid #d2d2d7; padding: 6px 10px; text-align: left; } th { background: #f5f5f7; }
-  .tb { margin: 8px 0; padding: 8px 12px; border-left: 3px solid #0091ff; background: #fafafa; border-radius: 6px; }
-  .tb-tag { font-size: 12px; color: #0091ff; font-weight: 600; margin-right: 8px; }
+  .tb { margin: 8px 0; padding: 8px 12px; border-left: 3px solid #2997ff; background: #fafafa; border-radius: 6px; }
+  .tb-tag { font-size: 12px; color: #2997ff; font-weight: 600; margin-right: 8px; }
   .meta { color: #86868b; font-size: 13px; border-top: 1px solid #e5e5ea; margin-top: 20px; padding-top: 10px; }
-  a { color: #0091ff; }
+  a { color: #2997ff; }
 </style>
 </head>
 <body>

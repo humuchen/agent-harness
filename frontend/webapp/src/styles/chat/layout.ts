@@ -315,7 +315,7 @@ export const layout = `
   }
   .session.active {
     background: var(--ah-surface-3, var(--ah-surface-2));
-    border-bottom: 1px solid var(--ah-accent);
+    border-bottom: 1px solid var(--ah-accent, #2997ff);
   }
   .session .title {
     flex: 1 1 auto;
@@ -406,7 +406,7 @@ export const layout = `
       box-shadow 0.15s ease;
   }
   .toggle:hover {
-    border-color: var(--ah-accent);
+    border-color: var(--ah-accent, #2997ff);
     color: var(--ah-text);
     background: var(--ah-surface-3);
   }
@@ -416,11 +416,11 @@ export const layout = `
     flex: 0 0 auto;
   }
   .toggle.on {
-    color: var(--ah-accent);
-    border-color: var(--ah-accent);
-    background: color-mix(in srgb, var(--ah-accent) 12%, transparent);
+    color: var(--ah-accent, #2997ff);
+    border-color: var(--ah-accent, #2997ff);
+    background: color-mix(in srgb, var(--ah-accent, #2997ff) 12%, transparent);
     box-shadow: 0 0 0 1px
-      color-mix(in srgb, var(--ah-accent) 28%, transparent);
+      color-mix(in srgb, var(--ah-accent, #2997ff) 28%, transparent);
   }
   .model-input {
     width: 180px;

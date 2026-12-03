@@ -448,8 +448,8 @@
     border-radius: var(--ah-radius-pill, 999px);
     background: var(--ah-accent-soft);
     border: 1px solid
-      color-mix(in srgb, var(--ah-accent) 34%, transparent);
-    color: var(--ah-accent);
+      color-mix(in srgb, var(--ah-accent, #2997ff) 34%, transparent);
+    color: var(--ah-accent, #2997ff);
     font-family: var(--ah-font-mono);
     font-size: 12px;
     font-weight: 600;
@@ -459,12 +459,12 @@
   .chip:hover {
     background: color-mix(
       in srgb,
-      var(--ah-accent) 22%,
+      var(--ah-accent, #2997ff) 22%,
       transparent
     );
     border-color: color-mix(
       in srgb,
-      var(--ah-accent) 55%,
+      var(--ah-accent, #2997ff) 55%,
       transparent
     );
   }
@@ -506,14 +506,14 @@
   .chip-x:hover {
     background: color-mix(
       in srgb,
-      var(--ah-accent) 28%,
+      var(--ah-accent, #2997ff) 28%,
       transparent
     );
   }
   .chip-x:focus-visible {
     opacity: 1;
     transform: none;
-    outline: 2px solid var(--ah-accent);
+    outline: 2px solid var(--ah-accent, #2997ff);
     outline-offset: 1px;
   }
 
@@ -538,7 +538,7 @@
     backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
     border: 1px solid var(--ah-rim);
     border-radius: var(--ah-radius-lg, 16px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+    box-shadow: var(--ah-shadow);
     scrollbar-width: thin;
     scrollbar-color: var(--ah-border) transparent;
     animation: cs-in 0.14s cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -571,7 +571,7 @@
     align-items: center;
     gap: 8px;
     padding: 4px 8px 8px;
-    color: var(--ah-accent);
+    color: var(--ah-accent, #2997ff);
   }
   .panel-title {
     font-size: 11px;
@@ -635,13 +635,13 @@
   /* 唯一高亮态：鼠标 hover 与键盘导航共用 activeIndex，避免双高亮 */
   .cmd-item.active {
     background: var(--ah-accent-soft);
-    box-shadow: inset 2px 0 0 var(--ah-accent);
+    box-shadow: inset 2px 0 0 var(--ah-accent, #2997ff);
   }
   .cmd-item.active svg.i {
-    color: var(--ah-accent);
+    color: var(--ah-accent, #2997ff);
   }
   .cmd-item:focus-visible {
-    outline: 2px solid var(--ah-accent);
+    outline: 2px solid var(--ah-accent, #2997ff);
     outline-offset: -2px;
   }
 

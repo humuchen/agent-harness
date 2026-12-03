@@ -9,166 +9,116 @@
 
 export type Theme = 'dark' | 'light';
 
-// dark：对齐 Glisse Liquid Glass 设计语言（glisse.kelvinzhang.com，zinc 灰阶 + #0a84ff accent）。
-// 画布 / 不透明层取 Glisse 的 --bg / --thread / --window；玻璃层用 --ah-glass-* 半透明填充，
-// 配合 backdrop-filter（见 --ah-blur / --ah-blur-strong）与 0.5px 描边（--ah-rim）呈现液态玻璃质感。
+// dark：对齐 Ardot 设计稿（canvas #0B0E14 / accent #2997FF）
 const darkTokens = `
-  --ah-canvas: #0a0a0a;
-  --ah-surface-1: #1e1e1e;
-  --ah-surface-2: #2a2a2a;
-  --ah-surface-3: #3b3b3d;
-  --ah-skeleton-base: #232326;
-  --ah-skeleton-peak: #3b3b3d;
-  --ah-border: #232326;
-  --ah-text: #fafafa;
-  --ah-text-muted: #a1a1a6;
-  --ah-text-faint: #6b6b70;
-  --ah-accent: #0a84ff;
-  --ah-accent-strong: #08f;
-  --ah-accent-soft: rgba(10, 132, 255, 0.15);
-  --ah-success: #86efac;
-  --ah-success-soft: rgba(134, 239, 172, 0.14);
-  --ah-warning: #fbbf24;
-  --ah-warning-soft: rgba(251, 191, 36, 0.14);
-  --ah-danger: #ff4245;
-  --ah-danger-soft: rgba(255, 66, 69, 0.15);
-
-  /* ── Liquid Glass 玻璃层令牌 ──
-     glass：玻璃填充（半透明，需与 backdrop-filter 成对使用）；
-     glass-active：按压 / 激活时加深的玻璃（Glisse --lg-glass-active）；
-     hover：悬停叠加层（Glisse --lg-hover，暗色为白色 10%）；
-     rim：0.5px 内描边色（Glisse --lg-edge）；
-     shine：顶部镜面高光（Glisse inset 0 1px 1px 白色高光）；
-     field-inner：输入场顶部内阴影（Glisse --lg-field-inner，按下玻璃凹陷感）；
-     drop：玻璃控件投影色（Glisse --lg-drop）；
-     shadow：浮层大投影（Glisse 0 12px 40px / 0 16px 48px 系）；
-     blur：控件级玻璃模糊；blur-strong：浮层 / 大面积容器模糊。 */
-  --ah-glass: rgba(89, 87, 85, 0.62);
-  --ah-glass-strong: rgba(40, 40, 40, 0.87);
-  --ah-glass-soft: rgba(89, 87, 85, 0.38);
-  --ah-glass-active: rgba(70, 70, 70, 0.62);
-  --ah-hover: rgba(255, 255, 255, 0.10);
-  --ah-active: rgba(255, 255, 255, 0.17);
-  --ah-rim: rgba(255, 255, 255, 0.13);
-  --ah-rim-strong: rgba(255, 255, 255, 0.22);
-  --ah-shine: rgba(255, 255, 255, 0.22);
-  --ah-field-inner: rgba(0, 0, 0, 0.25);
-  --ah-drop: rgba(0, 0, 0, 0.06);
-  --ah-blur: 8px;
-  --ah-blur-strong: 16px;
-  --ah-blur-saturate: saturate(1.5);
+  --ah-canvas: #0B0E14;
+  --ah-surface-1: #121622;
+  --ah-surface-2: #171C2B;
+  --ah-surface-3: #1C2233;
+  --ah-skeleton-base: #1E2536;
+  --ah-skeleton-peak: #2A3348;
+  --ah-border: #262D3D;
+  --ah-text: #E6EDF3;
+  --ah-text-muted: #9AA6B6;
+  --ah-text-faint: #5D6675;
+  --ah-accent: #2997FF;
+  --ah-accent-strong: #0A84FF;
+  --ah-accent-soft: rgba(41, 151, 255, 0.15);
+  --ah-success: #30D158;
+  --ah-success-soft: rgba(48, 209, 88, 0.15);
+  --ah-warning: #FFD60A;
+  --ah-warning-soft: rgba(255, 214, 10, 0.15);
+  --ah-danger: #FF453A;
+  --ah-danger-soft: rgba(255, 69, 58, 0.15);
 
   /* 代码语法高亮（hljs token → 语义色映射）。
      hljs 只输出 <span class>，不输出内联样式 —— 因此配色可以完全由这套令牌接管，
      这也是选它而非 Shiki 的原因（Shiki 倾向内联 style，会迫使净化层放开 style 白名单）。
-     取值对齐 Glisse 暗色代码主题（--sh-*：keyword #f9a8d4 / string #86efac /
-     property #7dd3fc / entity #5eead4 / comment #6b6b70），与画布 #111113 的对比度已核对。 */
-  --ah-code-bg: #111113;
-  --ah-hl-kw: #f9a8d4;
-  --ah-hl-str: #86efac;
-  --ah-hl-num: #7dd3fc;
-  --ah-hl-com: #6b6b70;
-  --ah-hl-fn: #c4b5fd;
-  --ah-hl-attr: #7dd3fc;
-  --ah-hl-type: #5eead4;
-  --ah-hl-tag: #86efac;
-  --ah-hl-ins: #86efac;
-  --ah-hl-ins-bg: rgba(134, 239, 172, 0.13);
-  --ah-hl-del: #fda4af;
-  --ah-hl-del-bg: rgba(253, 164, 175, 0.13);
+     取值参考 GitHub Dark，与 canvas #0B0E14 的对比度已核对。 */
+  --ah-code-bg: #0F1420;
+  --ah-hl-kw: #FF7B72;
+  --ah-hl-str: #A5D6FF;
+  --ah-hl-num: #79C0FF;
+  --ah-hl-com: #8B949E;
+  --ah-hl-fn: #D2A8FF;
+  --ah-hl-attr: #79C0FF;
+  --ah-hl-type: #FFA657;
+  --ah-hl-tag: #7EE787;
+  --ah-hl-ins: #7EE787;
+  --ah-hl-ins-bg: rgba(46, 160, 67, 0.15);
+  --ah-hl-del: #FFA198;
+  --ah-hl-del-bg: rgba(248, 81, 73, 0.15);
 
   /* 横向滚动容器的边缘阴影（.md-table-wrap 等）：
      用于提示「右侧还有内容」，因为本产品在 ≤760px 全局隐藏了滚动条。
      阴影画在内容**下方**（背景层），文字本身不会被淡化，因此需要较高不透明度
-     才能在 #1e1e1e 上形成一眼可辨的暗带 —— 取值经像素采样核对。 */
+     才能在 #121622 上形成一眼可辨的暗带 —— 取值经像素采样核对。 */
   --ah-scroll-shadow: rgba(0, 0, 0, 0.82);
   --ah-radius-sm: 8px;
   --ah-radius-md: 12px;
-  --ah-radius-lg: 14px;
+  --ah-radius-lg: 16px;
   --ah-radius-pill: 999px;
   --ah-h-sm: 22px;
   --ah-h-md: 26px;
   --ah-h-lg: 28px;
-  --ah-font-sans: 'Geist Variable', 'Geist', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --ah-font-display: 'Geist Variable', 'Geist', 'Inter Tight', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --ah-font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
-  /* Glisse 玻璃投影体系：控件 0 1px 3px drop；浮层 0 12px 40px / 0 16px 48px。 */
-  --ah-shadow: 0 1px 3px var(--ah-drop), 0 6px 24px rgba(0, 0, 0, 0.20);
-  --ah-shadow-modal: inset 0 0 0 0.5px var(--ah-rim), 0 16px 48px rgba(0, 0, 0, 0.45);
+  --ah-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --ah-font-display: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ah-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ah-shadow: 0 1px 2px rgba(0, 0, 0, 0.40), 0 8px 24px rgba(0, 0, 0, 0.28);
   color-scheme: dark;
 `;
 
-// light：同一定义、浅色映射，便于后续多主题适配。取值对齐 Glisse 浅色令牌
-// （--bg #fff / --muted #6b6b70 / --line #e7e7ea / --subtle #f6f6f7 / accent #08f）。
+// light：同一定义、浅色映射，便于后续多主题适配
 const lightTokens = `
-  --ah-canvas: #ffffff;
-  --ah-surface-1: #ffffff;
-  --ah-surface-2: #f6f6f7;
-  --ah-surface-3: #e9e9eb;
-  --ah-skeleton-base: #e7e7ea;
-  --ah-skeleton-peak: #f6f6f7;
-  --ah-border: #e7e7ea;
-  --ah-text: #0a0a0a;
-  --ah-text-muted: #6b6b70;
-  --ah-text-faint: #a1a1a6;
-  --ah-accent: #0091ff;
-  --ah-accent-strong: #08f;
-  --ah-accent-soft: rgba(0, 145, 255, 0.10);
-  --ah-success: #15803d;
-  --ah-success-soft: rgba(21, 128, 61, 0.10);
-  --ah-warning: #b45309;
-  --ah-warning-soft: rgba(180, 83, 9, 0.10);
-  --ah-danger: #ff383c;
-  --ah-danger-soft: rgba(255, 56, 60, 0.10);
+  --ah-canvas: #F4F6FA;
+  --ah-surface-1: #FFFFFF;
+  --ah-surface-2: #EEF1F6;
+  --ah-surface-3: #E4E9F2;
+  --ah-skeleton-base: #DCE2ED;
+  --ah-skeleton-peak: #E9EDF5;
+  --ah-border: #D8DEE9;
+  --ah-text: #1B2330;
+  --ah-text-muted: #5B6675;
+  --ah-text-faint: #8A94A6;
+  --ah-accent: #0066E6;
+  --ah-accent-strong: #0052CC;
+  --ah-accent-soft: rgba(0, 102, 230, 0.10);
+  --ah-success: #1A9A3B;
+  --ah-success-soft: rgba(26, 154, 59, 0.12);
+  --ah-warning: #B07400;
+  --ah-warning-soft: rgba(176, 116, 0, 0.12);
+  --ah-danger: #D4261A;
+  --ah-danger-soft: rgba(212, 38, 26, 0.12);
 
-  /* Liquid Glass 玻璃层令牌（浅色映射）：
-     glass 用 Glisse --window-glass（#e6e6e6 60%）系；hover 为黑色 5%（--lg-hover）。 */
-  --ah-glass: rgba(230, 230, 230, 0.60);
-  --ah-glass-strong: rgba(250, 250, 252, 0.85);
-  --ah-glass-soft: rgba(236, 235, 234, 0.45);
-  --ah-glass-active: rgba(236, 236, 240, 0.85);
-  --ah-hover: rgba(0, 0, 0, 0.05);
-  --ah-active: rgba(0, 0, 0, 0.10);
-  --ah-rim: rgba(0, 0, 0, 0.10);
-  --ah-rim-strong: rgba(0, 0, 0, 0.16);
-  --ah-shine: rgba(255, 255, 255, 0.55);
-  --ah-field-inner: rgba(0, 0, 0, 0.06);
-  --ah-drop: rgba(0, 0, 0, 0.06);
-  --ah-blur: 8px;
-  --ah-blur-strong: 16px;
-  --ah-blur-saturate: saturate(1.5);
-
-  /* 代码高亮浅色映射：Glisse 浅色 --sh-*（keyword #be185d / string #15803d /
-     property #0369a1 / entity #0f766e / class #7c3aed）。亮色下关键字/字符串若沿用暗色的高亮色，
+  /* 代码高亮浅色映射：GitHub Light。亮色下关键字/字符串若沿用暗色的高亮色，
      在白底上会出现明显不足的对比度（如 #A5D6FF 接近不可读），故必须独立取值。 */
-  --ah-code-bg: #f6f6f7;
-  --ah-hl-kw: #be185d;
-  --ah-hl-str: #15803d;
-  --ah-hl-num: #0369a1;
-  --ah-hl-com: #a1a1aa;
-  --ah-hl-fn: #7c3aed;
-  --ah-hl-attr: #0369a1;
-  --ah-hl-type: #0f766e;
-  --ah-hl-tag: #15803d;
-  --ah-hl-ins: #15803d;
-  --ah-hl-ins-bg: rgba(21, 128, 61, 0.10);
-  --ah-hl-del: #be123c;
-  --ah-hl-del-bg: rgba(190, 18, 60, 0.10);
+  --ah-code-bg: #F4F6FA;
+  --ah-hl-kw: #CF222E;
+  --ah-hl-str: #0A3069;
+  --ah-hl-num: #0550AE;
+  --ah-hl-com: #6E7781;
+  --ah-hl-fn: #8250DF;
+  --ah-hl-attr: #0550AE;
+  --ah-hl-type: #953800;
+  --ah-hl-tag: #116329;
+  --ah-hl-ins: #116329;
+  --ah-hl-ins-bg: rgba(46, 160, 67, 0.12);
+  --ah-hl-del: #82071E;
+  --ah-hl-del-bg: rgba(248, 81, 73, 0.12);
 
   /* 见暗色同名令牌说明。亮色底本身已足够亮，0.16 即可形成可辨边缘。 */
   --ah-scroll-shadow: rgba(0, 0, 0, 0.16);
   --ah-radius-sm: 8px;
   --ah-radius-md: 12px;
-  --ah-radius-lg: 14px;
+  --ah-radius-lg: 16px;
   --ah-radius-pill: 999px;
   --ah-h-sm: 22px;
   --ah-h-md: 26px;
   --ah-h-lg: 28px;
-  --ah-font-sans: 'Geist Variable', 'Geist', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --ah-font-display: 'Geist Variable', 'Geist', 'Inter Tight', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --ah-font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
-  --ah-shadow: 0 1px 3px var(--ah-drop), 0 6px 24px rgba(0, 0, 0, 0.08);
-  --ah-shadow-modal: inset 0 0 0 0.5px var(--ah-rim), 0 16px 48px rgba(0, 0, 0, 0.14);
+  --ah-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --ah-font-display: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ah-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ah-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 8px 24px rgba(16, 24, 40, 0.10);
   color-scheme: light;
 `;
 
@@ -184,55 +134,41 @@ export const THEME_CSS = `
    - initial-value 取 dark 值（与 :root 默认块一致）。
    - 不支持 @property 的旧引擎静默降级为即时切换，无副作用。
    - 取值在两个主题间完全相同的令牌（radius / 字号 / 字体 / 高度）无需注册。 */
-@property --ah-canvas        { syntax: '<color>';  inherits: true; initial-value: #0a0a0a; }
-@property --ah-surface-1     { syntax: '<color>';  inherits: true; initial-value: #1e1e1e; }
-@property --ah-surface-2     { syntax: '<color>';  inherits: true; initial-value: #2a2a2a; }
-@property --ah-surface-3     { syntax: '<color>';  inherits: true; initial-value: #3b3b3d; }
-@property --ah-skeleton-base { syntax: '<color>';  inherits: true; initial-value: #232326; }
-@property --ah-skeleton-peak { syntax: '<color>';  inherits: true; initial-value: #3b3b3d; }
-@property --ah-border        { syntax: '<color>';  inherits: true; initial-value: #232326; }
-@property --ah-text          { syntax: '<color>';  inherits: true; initial-value: #fafafa; }
-@property --ah-text-muted    { syntax: '<color>';  inherits: true; initial-value: #a1a1a6; }
-@property --ah-text-faint    { syntax: '<color>';  inherits: true; initial-value: #6b6b70; }
-@property --ah-accent        { syntax: '<color>';  inherits: true; initial-value: #0a84ff; }
-@property --ah-accent-strong { syntax: '<color>';  inherits: true; initial-value: #0091ff; }
-@property --ah-accent-soft   { syntax: '<color>';  inherits: true; initial-value: rgba(10,132,255,0.15); }
-@property --ah-success       { syntax: '<color>';  inherits: true; initial-value: #86efac; }
-@property --ah-success-soft  { syntax: '<color>';  inherits: true; initial-value: rgba(134,239,172,0.14); }
-@property --ah-warning       { syntax: '<color>';  inherits: true; initial-value: #fbbf24; }
-@property --ah-warning-soft  { syntax: '<color>';  inherits: true; initial-value: rgba(251,191,36,0.14); }
-@property --ah-danger        { syntax: '<color>';  inherits: true; initial-value: #ff4245; }
-@property --ah-danger-soft   { syntax: '<color>';  inherits: true; initial-value: rgba(255,66,69,0.15); }
-
-/* Liquid Glass 玻璃层令牌同样注册：主题切换时玻璃填充 / 描边 / 高光随颜色体系
-   一并插值，避免玻璃容器在过渡期出现新旧配色的割裂帧。 */
-@property --ah-glass         { syntax: '<color>';  inherits: true; initial-value: rgba(89,87,85,0.62); }
-@property --ah-glass-strong  { syntax: '<color>';  inherits: true; initial-value: rgba(40,40,40,0.87); }
-@property --ah-glass-soft    { syntax: '<color>';  inherits: true; initial-value: rgba(89,87,85,0.38); }
-@property --ah-glass-active  { syntax: '<color>';  inherits: true; initial-value: rgba(70,70,70,0.62); }
-@property --ah-hover         { syntax: '<color>';  inherits: true; initial-value: rgba(255,255,255,0.10); }
-@property --ah-active        { syntax: '<color>';  inherits: true; initial-value: rgba(255,255,255,0.17); }
-@property --ah-rim           { syntax: '<color>';  inherits: true; initial-value: rgba(255,255,255,0.13); }
-@property --ah-rim-strong    { syntax: '<color>';  inherits: true; initial-value: rgba(255,255,255,0.22); }
-@property --ah-shine         { syntax: '<color>';  inherits: true; initial-value: rgba(255,255,255,0.22); }
-@property --ah-field-inner   { syntax: '<color>';  inherits: true; initial-value: rgba(0,0,0,0.25); }
-@property --ah-drop          { syntax: '<color>';  inherits: true; initial-value: rgba(0,0,0,0.06); }
+@property --ah-canvas        { syntax: '<color>';  inherits: true; initial-value: #0B0E14; }
+@property --ah-surface-1     { syntax: '<color>';  inherits: true; initial-value: #121622; }
+@property --ah-surface-2     { syntax: '<color>';  inherits: true; initial-value: #171C2B; }
+@property --ah-surface-3     { syntax: '<color>';  inherits: true; initial-value: #1C2233; }
+@property --ah-skeleton-base { syntax: '<color>';  inherits: true; initial-value: #1E2536; }
+@property --ah-skeleton-peak { syntax: '<color>';  inherits: true; initial-value: #2A3348; }
+@property --ah-border        { syntax: '<color>';  inherits: true; initial-value: #262D3D; }
+@property --ah-text          { syntax: '<color>';  inherits: true; initial-value: #E6EDF3; }
+@property --ah-text-muted    { syntax: '<color>';  inherits: true; initial-value: #9AA6B6; }
+@property --ah-text-faint    { syntax: '<color>';  inherits: true; initial-value: #5D6675; }
+@property --ah-accent        { syntax: '<color>';  inherits: true; initial-value: #2997FF; }
+@property --ah-accent-strong { syntax: '<color>';  inherits: true; initial-value: #0A84FF; }
+@property --ah-accent-soft   { syntax: '<color>';  inherits: true; initial-value: rgba(41,151,255,0.15); }
+@property --ah-success       { syntax: '<color>';  inherits: true; initial-value: #30D158; }
+@property --ah-success-soft  { syntax: '<color>';  inherits: true; initial-value: rgba(48,209,88,0.15); }
+@property --ah-warning       { syntax: '<color>';  inherits: true; initial-value: #FFD60A; }
+@property --ah-warning-soft  { syntax: '<color>';  inherits: true; initial-value: rgba(255,214,10,0.15); }
+@property --ah-danger        { syntax: '<color>';  inherits: true; initial-value: #FF453A; }
+@property --ah-danger-soft   { syntax: '<color>';  inherits: true; initial-value: rgba(255,69,58,0.15); }
 
 /* 代码高亮令牌同样注册，否则主题切换时代码块颜色会瞬间跳变，
    与页面其余部分的 0.45s 过渡不一致（代码块面积大，跳变很显眼）。 */
-@property --ah-code-bg   { syntax: '<color>';  inherits: true; initial-value: #111113; }
-@property --ah-hl-kw     { syntax: '<color>';  inherits: true; initial-value: #f9a8d4; }
-@property --ah-hl-str    { syntax: '<color>';  inherits: true; initial-value: #86efac; }
-@property --ah-hl-num    { syntax: '<color>';  inherits: true; initial-value: #7dd3fc; }
-@property --ah-hl-com    { syntax: '<color>';  inherits: true; initial-value: #6b6b70; }
-@property --ah-hl-fn     { syntax: '<color>';  inherits: true; initial-value: #c4b5fd; }
-@property --ah-hl-attr   { syntax: '<color>';  inherits: true; initial-value: #7dd3fc; }
-@property --ah-hl-type   { syntax: '<color>';  inherits: true; initial-value: #5eead4; }
-@property --ah-hl-tag    { syntax: '<color>';  inherits: true; initial-value: #86efac; }
-@property --ah-hl-ins    { syntax: '<color>';  inherits: true; initial-value: #86efac; }
-@property --ah-hl-ins-bg { syntax: '<color>';  inherits: true; initial-value: rgba(134,239,172,0.13); }
-@property --ah-hl-del    { syntax: '<color>';  inherits: true; initial-value: #fda4af; }
-@property --ah-hl-del-bg { syntax: '<color>';  inherits: true; initial-value: rgba(253,164,175,0.13); }
+@property --ah-code-bg   { syntax: '<color>';  inherits: true; initial-value: #0F1420; }
+@property --ah-hl-kw     { syntax: '<color>';  inherits: true; initial-value: #FF7B72; }
+@property --ah-hl-str    { syntax: '<color>';  inherits: true; initial-value: #A5D6FF; }
+@property --ah-hl-num    { syntax: '<color>';  inherits: true; initial-value: #79C0FF; }
+@property --ah-hl-com    { syntax: '<color>';  inherits: true; initial-value: #8B949E; }
+@property --ah-hl-fn     { syntax: '<color>';  inherits: true; initial-value: #D2A8FF; }
+@property --ah-hl-attr   { syntax: '<color>';  inherits: true; initial-value: #79C0FF; }
+@property --ah-hl-type   { syntax: '<color>';  inherits: true; initial-value: #FFA657; }
+@property --ah-hl-tag    { syntax: '<color>';  inherits: true; initial-value: #7EE787; }
+@property --ah-hl-ins    { syntax: '<color>';  inherits: true; initial-value: #7EE787; }
+@property --ah-hl-ins-bg { syntax: '<color>';  inherits: true; initial-value: rgba(46,160,67,0.15); }
+@property --ah-hl-del    { syntax: '<color>';  inherits: true; initial-value: #FFA198; }
+@property --ah-hl-del-bg { syntax: '<color>';  inherits: true; initial-value: rgba(248,81,73,0.15); }
 
 /* 门控过渡：仅 .ah-theme-anim 挂类期间（withThemeAnimation 的 600ms 窗口内）
    才启用颜色插值，避免首屏加载 / 无主题变更时产生多余过渡。
@@ -258,18 +194,7 @@ html.ah-theme-anim {
     --ah-warning-soft  0.45s ease,
     --ah-danger        0.45s ease,
     --ah-danger-soft   0.45s ease,
-    --ah-scroll-shadow 0.45s ease,
-    --ah-glass         0.45s ease,
-    --ah-glass-strong  0.45s ease,
-    --ah-glass-soft    0.45s ease,
-    --ah-glass-active  0.45s ease,
-    --ah-hover         0.45s ease,
-    --ah-active        0.45s ease,
-    --ah-rim           0.45s ease,
-    --ah-rim-strong    0.45s ease,
-    --ah-shine         0.45s ease,
-    --ah-field-inner   0.45s ease,
-    --ah-drop          0.45s ease;
+    --ah-scroll-shadow 0.45s ease;
 }
 :root {
 ${darkTokens}
@@ -449,7 +374,7 @@ function playNativeThemeCrossfade(mutate: () => void): void {
   const root = document.documentElement;
   const prev = root.getAttribute('data-theme');
   const oldCanvas =
-    getComputedStyle(root).getPropertyValue('--ah-canvas').trim() || '#0a0a0a';
+    getComputedStyle(root).getPropertyValue('--ah-canvas').trim() || '#0B0E14';
   const veil = document.createElement('div');
   veil.setAttribute('data-ah-theme-veil', '');
   veil.style.cssText =
@@ -554,7 +479,7 @@ export interface BrandConfig {
 
 export const BRAND_DEFAULT: BrandConfig = {
   productName: 'Agent Harness',
-  primaryColor: '#0a84ff',
+  primaryColor: '#2997FF',
   loginTagline: '编排、运行、观测 — 你的每一个 AI Agent',
   footer: 'Agent Harness 2026 · 私有化部署就绪'
 };
@@ -592,7 +517,7 @@ function hexToRgba(hex: string, alpha: number): string {
     const b = parseInt(clean.slice(4, 6), 16);
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
-  return `rgba(10, 132, 255, ${alpha})`; // Glisse 默认蓝
+  return `rgba(41, 151, 255, ${alpha})`; // 默认蓝
 }
 
 /** 启动时加载品牌配置并应用。 */

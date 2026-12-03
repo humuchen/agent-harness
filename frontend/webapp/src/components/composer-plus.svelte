@@ -479,30 +479,30 @@
     display: block;
   }
   .plus:hover {
-    color: var(--ah-accent);
+    color: var(--ah-accent, #2997ff);
     border-color: color-mix(
       in srgb,
-      var(--ah-accent) 45%,
+      var(--ah-accent, #2997ff) 45%,
       var(--ah-border)
     );
     background: color-mix(
       in srgb,
-      var(--ah-accent) 12%,
+      var(--ah-accent, #2997ff) 12%,
       transparent
     );
   }
   /* 展开时 + 旋转成 ×：一个按钮承担开/关两种语义，不用额外画图标 */
   .plus.open {
     transform: rotate(45deg);
-    color: var(--ah-accent);
+    color: var(--ah-accent, #2997ff);
     border-color: color-mix(
       in srgb,
-      var(--ah-accent) 55%,
+      var(--ah-accent, #2997ff) 55%,
       var(--ah-border)
     );
     background: color-mix(
       in srgb,
-      var(--ah-accent) 16%,
+      var(--ah-accent, #2997ff) 16%,
       transparent
     );
   }
@@ -565,10 +565,10 @@
   .chip.agent {
     background: color-mix(
       in srgb,
-      var(--ah-accent) 14%,
+      var(--ah-accent, #2997ff) 14%,
       transparent
     );
-    color: var(--ah-accent);
+    color: var(--ah-accent, #2997ff);
   }
   .chip.file {
     background: var(--ah-surface-3);
@@ -590,7 +590,7 @@
     backdrop-filter: blur(var(--lg-blur, 8px)) brightness(var(--lg-gain, 1)) saturate(var(--lg-field-saturate, 1.1));
     border: 1px solid var(--ah-rim);
     border-radius: var(--ah-radius-lg, 16px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.34);
     padding: 8px;
     box-sizing: border-box;
     max-height: min(60vh, 440px);
@@ -656,7 +656,7 @@
   .drop:hover {
     border-color: color-mix(
       in srgb,
-      var(--ah-accent) 55%,
+      var(--ah-accent, #2997ff) 55%,
       var(--ah-border)
     );
     color: var(--ah-text);
@@ -797,7 +797,7 @@
   .mode-card:hover {
     border-color: color-mix(
       in srgb,
-      var(--ah-accent) 45%,
+      var(--ah-accent, #2997ff) 45%,
       var(--ah-border)
     );
   }
@@ -877,7 +877,7 @@
   .agent-item.sel {
     background: color-mix(
       in srgb,
-      var(--ah-accent) 14%,
+      var(--ah-accent, #2997ff) 14%,
       transparent
     );
   }
@@ -888,7 +888,7 @@
     color: var(--ah-text-muted);
   }
   .agent-item.sel :global(svg) {
-    color: var(--ah-accent);
+    color: var(--ah-accent, #2997ff);
   }
   .agent-item .aname {
     flex: 1 1 auto;
@@ -899,7 +899,7 @@
   }
   .agent-item .chk {
     flex: 0 0 auto;
-    color: var(--ah-accent);
+    color: var(--ah-accent, #2997ff);
     font-size: 12px;
   }
   .group-label {
