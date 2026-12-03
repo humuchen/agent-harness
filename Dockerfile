@@ -80,7 +80,7 @@ RUN if [ "$STRICT_LOCKFILE" = "1" ]; then \
 
 # 再拷源码并构建部署所需的包（server + 其依赖，以及 webapp + 其依赖，以及 cli）。
 COPY . .
-RUN pnpm --filter "@agent-harness/server..." --filter "@agent-harness/webapp..." --filter "@agent-harness/cli..." --filter "@agent-harness/rag-service..." --filter "./plugins/**" build
+RUN pnpm --filter "@agent-harness/access/server..." --filter "@agent-harness/webapp..." --filter "@agent-harness/cli..." --filter "@agent-harness/rag-service..." --filter "./plugins/**" build
 
 # 编译 OS 级沙箱原生 helper（Linux only）。
 # 生产镜像必须产出 helper：用 HARNESS_NATIVE_STRICT=1 使「非 Linux / 缺编译器 / 缺库」一律失败，

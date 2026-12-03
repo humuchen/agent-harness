@@ -6,7 +6,7 @@
  * - verify:{auto:true} → harness 产出经 RuleBasedVerifier 门禁 → verify:result 事件流出
  * - 断言必失败 + AGENT_VERIFY_MAX_RETRIES=1 → 自检重跑（反思循环）产生 2 次 verify:result
  *
- * 运行：pnpm --filter @agent-harness/server run build && node --test access/server/test/workflow-verify.test.cjs
+ * 运行：pnpm --filter @agent-harness/access/server run build && node --test access/server/test/workflow-verify.test.cjs
  * mock 模式离线可跑（无需 LLM Key），默认 agentRef 'default' 由共享注册表种子提供。
  */
 const test = require('node:test');

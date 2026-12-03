@@ -273,7 +273,7 @@ The plugin does **not** auto-seed on startup. For local development and testing,
 
 ```bash
 # Build plugin first
-pnpm --filter @agent-harness/medical-aesthetics-lead build
+pnpm --filter @agent-harness/plugins/medical-aesthetics-lead build
 
 # Seed demo data (2,200+ records across 11 tables)
 node plugins/medical-aesthetics-lead/scripts/seed-manual.mjs

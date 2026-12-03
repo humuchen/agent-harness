@@ -7,7 +7,7 @@
 // - plan 路径显式 body.verify → 原样采用，重试预算不覆盖（保持 AGENT_VERIFY_MAX_RETRIES 语义）
 // - parsePlanVerifyRetries：缺省 1 / 显式值 / 非法值兜底
 //
-// 运行：pnpm --filter @agent-harness/server... build && node --test access/server/test/plan-verify.test.cjs
+// 运行：pnpm --filter @agent-harness/access/server... build && node --test access/server/test/plan-verify.test.cjs
 
 const test = require('node:test');
 const assert = require('node:assert');

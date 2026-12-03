@@ -2,7 +2,7 @@
   "name": "agent-harness-monorepo",
   "private": true,
   "version": "1.0.0",
-  "description": "Monorepo for agent-harness: @agent-harness/core (framework) + @agent-harness/server (HTTP+SSE server).",
+  "description": "Monorepo for agent-harness: @agent-harness/core (framework) + @agent-harness/access/server (HTTP+SSE server).",
   "packageManager": "pnpm@11.9.0",
   "engines": {
     "node": "22.x"
@@ -21,8 +21,8 @@
     "verify:im": "node scripts/verify-im.cjs",
     "create:plugin": "node scripts/create-plugin.cjs",
     "db:migrate": "node scripts/db-migrate.cjs",
-    "server": "pnpm --filter @agent-harness/core --filter @agent-harness/server run build && node access/server/dist/server.js",
-    "dev": "pnpm --filter @agent-harness/core --filter @agent-harness/server run build && node access/server/dist/server.js",
+    "server": "pnpm --filter @agent-harness/core --filter @agent-harness/access/server run build && node access/server/dist/server.js",
+    "dev": "pnpm --filter @agent-harness/core --filter @agent-harness/access/server run build && node access/server/dist/server.js",
     "skills:core": "bash skills/ah-platform-evolution/scripts/build-and-test.sh core",
     "skills:server": "bash skills/ah-platform-evolution/scripts/build-and-test.sh server",
     "skills:test": "bash skills/ah-platform-evolution/scripts/build-and-test.sh test",

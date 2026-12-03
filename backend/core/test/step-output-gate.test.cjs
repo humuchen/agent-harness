@@ -7,7 +7,7 @@
 // - 存量手工 def（未开闸门）：无效产出仍 done，仅记录 outputIssue（逐字对照旧行为）
 // - resume 路径：检查点续跑时闸门同样生效
 //
-// 运行：pnpm --filter @agent-harness/server... build && node --test backend/core/test/step-output-gate.test.cjs
+// 运行：pnpm --filter @agent-harness/access/server... build && node --test backend/core/test/step-output-gate.test.cjs
 
 const test = require('node:test');
 const assert = require('node:assert');

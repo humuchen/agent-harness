@@ -22,7 +22,7 @@ agent-harness/                # 根：private 包 + pnpm workspace
 │  ├─ webapp/                 # @agent-harness/webapp —— Vite+Svelte 5 SPA 前端面板（消费 /api/v1，断网可用）
 │  └─ cli/                    # @agent-harness/cli —— 零依赖 CLI 客户端（消费 /api/v1）
 ├─ access/                    # 接入层（路由 / 鉴权 / 运行队列 / 会话 / OAuth / 账户 / 插件扩展 / IM 桥接）
-│  └─ server/                 # @agent-harness/server —— HTTP+SSE 服务 / 仪表盘（依赖 core，约 90 个源文件，路由已模块化拆分至 src/routes/ 下 18 个模块）
+│  └─ server/                 # @agent-harness/access/server —— HTTP+SSE 服务 / 仪表盘（依赖 core，约 90 个源文件，路由已模块化拆分至 src/routes/ 下 18 个模块）
 │                             #   im/ 子目录：飞书 / 钉钉 / 企业微信桥接（用户层入口，core 零感知）
 ├─ mobile/                    # Capacitor 移动端壳（iOS/Android 包裹 frontend/webapp 构建产物：推送 / Deep Link / 生物识别 / 离线缓存）
 ├─ backend/                   # 后端工具层
@@ -30,9 +30,9 @@ agent-harness/                # 根：private 包 + pnpm workspace
 │  ├─ client/                 # @agent-harness/client —— 跨运行时 typed HTTP 客户端（Web/Node/Edge）
 │  └─ medical-ad-guard/       # @agent-harness/medical-ad-guard —— 医疗广告合规护栏（可复用领域库）
 ├─ plugins/                   # 业务插件（core/server/webapp 零业务耦合，业务语义 100% 留此）
-│  ├─ customer-service/       # @agent-harness/customer-service —— 智能客服 Agent（会话/工单/KB/订单/转人工，SQLite）
-│  ├─ medical-aesthetics-lead/ # @agent-harness/medical-aesthetics-lead —— 医美客资 Agent（获客/初筛/预约/留资，SQLite+外部RAG）
-│  └─ memo/                   # @agent-harness/memo —— 备忘助手（笔记/提醒，SQLite，按 owner 隔离）
+│  ├─ customer-service/       # @agent-harness/plugins/customer-service —— 智能客服 Agent（会话/工单/KB/订单/转人工，SQLite）
+│  ├─ medical-aesthetics-lead/ # @agent-harness/plugins/medical-aesthetics-lead —— 医美客资 Agent（获客/初筛/预约/留资，SQLite+外部RAG）
+│  └─ memo/                   # @agent-harness/plugins/memo —— 备忘助手（笔记/提醒，SQLite，按 owner 隔离）
 ├─ services/                  # 外部集成 / 底座（独立部署）
 │  └─ rag/                    # @agent-harness/rag-service —— RAG 服务（默认 HTTP，可选 MCP stdio，零运行时依赖）
 ├─ examples/                  # @agent-harness/examples —— CLI 示例（消费 core）
@@ -57,9 +57,9 @@ agent-harness/                # 根：private 包 + pnpm workspace
 
 | 插件 | 包名 | 作用 | 存储 |
 | --- | --- | --- | --- |
-| `customer-service` | `@agent-harness/customer-service` | 智能客服 Agent：会话接待 / 知识库问答 / 工单 / 订单售后查询 / 转人工 | SQLite（会话/工单/KB） |
-| `medical-aesthetics-lead` | `@agent-harness/medical-aesthetics-lead` | 医美客资 Agent：多渠道获客 / 需求初筛 / 项目咨询 / 留资 / 预约到店 / 转人工，含医疗广告合规护栏 | SQLite + 外部 RAG |
-| `memo` | `@agent-harness/memo` | 备忘助手：笔记记录 / 检索 / 删除 + 到点主动提醒（技能落地执行样例） | SQLite（按 owner 隔离） |
+| `customer-service` | `@agent-harness/plugins/customer-service` | 智能客服 Agent：会话接待 / 知识库问答 / 工单 / 订单售后查询 / 转人工 | SQLite（会话/工单/KB） |
+| `medical-aesthetics-lead` | `@agent-harness/plugins/medical-aesthetics-lead` | 医美客资 Agent：多渠道获客 / 需求初筛 / 项目咨询 / 留资 / 预约到店 / 转人工，含医疗广告合规护栏 | SQLite + 外部 RAG |
+| `memo` | `@agent-harness/plugins/memo` | 备忘助手：笔记记录 / 检索 / 删除 + 到点主动提醒（技能落地执行样例） | SQLite（按 owner 隔离） |
 
 插件开发脚手架：`pnpm create:plugin`。插件架构与生命周期详见 [`docs/03-plugins/agent-plugin-er.md`](./docs/03-plugins/agent-plugin-er.md)。
 
@@ -287,7 +287,7 @@ UI 在 `assembleAgent` 中默认注册，可用环境变量关闭单项：
 **可视化、可交互**地跑出来：
 
 ```bash
-pnpm --filter @agent-harness/server run start            # 编译并启动，默认 http://localhost:4173 （可用 UI_PORT 改端口）
+pnpm --filter @agent-harness/access/server run start            # 编译并启动，默认 http://localhost:4173 （可用 UI_PORT 改端口）
 ```
 
 打开后你会看到三栏布局：
@@ -938,8 +938,8 @@ Web Playground 也有集成测试：启动真实构建产物 `dist/server.js` �
 请求体上限(413)、`/api/metrics`、SSE `/api/run` 等端点：
 
 ```bash
-pnpm --filter @agent-harness/server run build     # 先构建
-pnpm --filter @agent-harness/server run test      # 跑集成测试
+pnpm --filter @agent-harness/access/server run build     # 先构建
+pnpm --filter @agent-harness/access/server run test      # 跑集成测试
 ```
 
 多平台客户端 `@agent-harness/client` 分两层验证——**离线契约测试**（注入 fetch 替身，零网络，

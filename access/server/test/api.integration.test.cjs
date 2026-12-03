@@ -11,8 +11,8 @@
  * 如果服务器未启动,测试将被跳过。
  *
  * 运行方式:
- *   1. 先启动服务器: pnpm --filter @agent-harness/server run dev
- *   2. 然后运行测试: pnpm --filter @agent-harness/server test
+ *   1. 先启动服务器: pnpm --filter @agent-harness/access/server run dev
+ *   2. 然后运行测试: pnpm --filter @agent-harness/access/server test
  */
 const { test, describe, before } = require('node:test');
 const assert = require('node:assert');
@@ -41,7 +41,7 @@ before(
     } catch {
       SERVER_AVAILABLE = false;
       console.log('⚠️  服务器未运行,跳过 API 集成测试');
-      console.log('   启动方式: pnpm --filter @agent-harness/server run dev');
+      console.log('   启动方式: pnpm --filter @agent-harness/access/server run dev');
     }
   },
   { timeout: 5000 }

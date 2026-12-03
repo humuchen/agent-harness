@@ -28,7 +28,7 @@ let loaded = false;
 /**
  * 从 cwd 向上逐级查找最近的 `.env`（到文件系统根为止）。
  * 背景：服务既可能从仓库根启动（`pnpm server`），也可能从包目录启动
- * （`pnpm --filter @agent-harness/server dev`）——后者 cwd 下没有 `.env`，
+ * （`pnpm --filter @agent-harness/access/server dev`）——后者 cwd 下没有 `.env`，
  * 若只查 cwd 会导致插件等按 cwd 解析相对路径的配置拿到另一套默认值
  * （实测产生过「一库两份」：root data/ma-lead 与 access/server/data/ma-lead）。
  */

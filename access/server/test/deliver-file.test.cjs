@@ -4,7 +4,7 @@
 // 扩展名 MIME 猜测、展示名安全化，以及端到端注册（写沙箱文件 → 工具调用 →
 // artifact-store list(runId) 命中 + readContent 字节往返）、逃逸与不存在路径拒绝。
 //
-// 运行：pnpm --filter @agent-harness/server run build && node --test test/deliver-file.test.cjs
+// 运行：pnpm --filter @agent-harness/access/server run build && node --test test/deliver-file.test.cjs
 
 const test = require('node:test');
 const assert = require('node:assert');

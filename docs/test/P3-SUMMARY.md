@@ -185,10 +185,10 @@ GET /api/features
 
 ```bash
 # 构建
-pnpm --filter @agent-harness/server build
+pnpm --filter @agent-harness/access/server build
 
 # 启动Registry Server
-pnpm --filter @agent-harness/server registry
+pnpm --filter @agent-harness/access/server registry
 # 或
 PORT=4000 node access/server/dist/registry-server.js
 ```
@@ -428,7 +428,7 @@ features.setOverride('workflowEngine', true);
 
 ```bash
 # 启动Registry
-pnpm --filter @agent-harness/server registry
+pnpm --filter @agent-harness/access/server registry
 
 # 在Client中配置
 const client = new PluginRegistryClient({

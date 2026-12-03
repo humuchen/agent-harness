@@ -14,7 +14,7 @@
  *   - 未启用平台 → 404；/api/im/status 需鉴权 → 401
  *
  * 用法：
- *   pnpm --filter @agent-harness/server run build   # 先构建
+ *   pnpm --filter @agent-harness/access/server run build   # 先构建
  *   node scripts/verify-im.cjs
  *
  * 退出码：0=全部通过，1=存在失败。
@@ -145,7 +145,7 @@ async function main() {
   if (!existsSync(SERVER_JS)) {
     console.error(
       '[verify-im] 未找到 access/server/dist/server.js\n' +
-        '请先执行：pnpm --filter @agent-harness/server run build'
+        '请先执行：pnpm --filter @agent-harness/access/server run build'
     );
     process.exit(1);
   }

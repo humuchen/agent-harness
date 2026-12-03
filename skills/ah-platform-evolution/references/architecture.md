@@ -5,7 +5,7 @@ Concrete anchors for extending the orchestration base. Paths are relative to rep
 ## Repo shape (monorepo, pnpm)
 
 - `backend/core/src/` → `@agent-harness/core`: framework lib (harness / tools / memory / guardrails / telemetry / llm / integrations / **agents / router / tenant / policy**).
-- `access/server/src/` → `@agent-harness/server`: HTTP+SSE runtime. Key files: `server.ts`, `runner.ts` (`assembleAgent`), `run-queue.ts` (`submit`/`execute`), `queue-backend.ts` (`JobDescriptor`), `authz.ts`.
+- `access/server/src/` → `@agent-harness/access/server`: HTTP+SSE runtime. Key files: `server.ts`, `runner.ts` (`assembleAgent`), `run-queue.ts` (`submit`/`execute`), `queue-backend.ts` (`JobDescriptor`), `authz.ts`.
 - `backend/core/src/index.ts` re-exports `agents`, `router`, `tenant`, `policy`, `guardrails`, `harness`, integrations. **Add every new domain to this barrel.**
 - Build order (topological): `core` → `server` → `webapp` → `examples`. Local pnpm install is blocked; compile via the managed `tsc` (see SKILL.md Verification).
 

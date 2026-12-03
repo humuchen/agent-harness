@@ -3,7 +3,7 @@
 // 覆盖：create 状态 / 元数据、get / list 副本隔离、destroy 行为、id 唯一性、
 //   扩展点 SANDBOX_DOCKER_IMAGE 仅记录模拟日志（不真正 spawn）。
 //
-// 运行：pnpm --filter @agent-harness/server run build && node --test test/browser-sandbox.test.cjs
+// 运行：pnpm --filter @agent-harness/access/server run build && node --test test/browser-sandbox.test.cjs
 
 const test = require('node:test');
 const assert = require('node:assert');

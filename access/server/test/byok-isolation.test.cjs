@@ -1,7 +1,7 @@
 /**
  * BYOK P1.1（自定义模型 owner 隔离）+ P1.3（JobDescriptor 去明文凭据）单元测试。
  *
- * 依赖：先 `pnpm --filter @agent-harness/server build` 生成 dist。
+ * 依赖：先 `pnpm --filter @agent-harness/access/server build` 生成 dist。
  * 运行：`node --test test/byok-isolation.test.cjs`（在 access/server 目录下）。
  */
 const { test, describe } = require('node:test');

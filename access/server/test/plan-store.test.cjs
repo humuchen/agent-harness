@@ -6,7 +6,7 @@
  * - PlanNode 状态枚举
  * - 版本递增 + 审计字段
  *
- * 运行：pnpm --filter @agent-harness/server run build && node --test access/server/test/plan-store.test.cjs
+ * 运行：pnpm --filter @agent-harness/access/server run build && node --test access/server/test/plan-store.test.cjs
  */
 const assert = require('assert');
 const fs = require('fs');

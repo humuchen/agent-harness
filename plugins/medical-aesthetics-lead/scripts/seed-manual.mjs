@@ -36,7 +36,7 @@ if (!existsSync(DIST_INDEX)) {
   console.log('[seed] 🔨 dist/ 不存在，正在编译插件...');
   const result = spawnSync(
     'pnpm',
-    ['--filter', '@agent-harness/medical-aesthetics-lead', 'build'],
+    ['--filter', '@agent-harness/plugins/medical-aesthetics-lead', 'build'],
     { stdio: 'inherit', cwd: resolve(PLUGIN_ROOT, '../..') }
   );
   if (result.status !== 0) {

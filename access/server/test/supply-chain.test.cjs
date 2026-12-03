@@ -2,7 +2,7 @@
 // CI 供应链扫描器（supply-chain）单测。
 // 覆盖：scan() 汇总计数与依赖收集、sign() 确定性（同输入同签名 / 不同依赖不同签名）。
 //
-// 运行：pnpm --filter @agent-harness/server run build && node --test test/supply-chain.test.cjs
+// 运行：pnpm --filter @agent-harness/access/server run build && node --test test/supply-chain.test.cjs
 
 const test = require('node:test');
 const assert = require('node:assert');

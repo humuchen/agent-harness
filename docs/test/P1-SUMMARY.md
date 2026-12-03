@@ -45,7 +45,7 @@ pnpm -r build  # 所有包构建成功
 **验证**:
 
 ```bash
-pnpm --filter @agent-harness/server test
+pnpm --filter @agent-harness/access/server test
 # tests 47, pass 45, fail 0 ✅
 ```
 

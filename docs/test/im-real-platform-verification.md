@@ -87,7 +87,7 @@ node scripts/im-live-verify.cjs
 
 ## 四、回归保护
 
-- `im-platform-verify.test.cjs` 随 `pnpm --filter @agent-harness/server test` 全量运行，
+- `im-platform-verify.test.cjs` 随 `pnpm --filter @agent-harness/access/server test` 全量运行，
   任何「验签 / 解密 / 解析」实现回归都会在此暴露，避免悄悄破坏与真实平台的兼容性。
 - 同时存在的 `im-bridge.test.cjs` 覆盖去重 / 身份派生 / 工厂 / 三平台单点验签解析，
   与本文件互补（本文件走真实适配器 + 端到端加密体）。

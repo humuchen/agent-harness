@@ -8,7 +8,7 @@
  * - preview()：admin 可执行，viewer 不能执行写权限
  * - 文件路径遍历防护（write 到非法路径应失败）
  *
- * 运行：pnpm --filter @agent-harness/server run build && node --test test/policy-editor.test.cjs
+ * 运行：pnpm --filter @agent-harness/access/server run build && node --test test/policy-editor.test.cjs
  */
 const test = require('node:test');
 const assert = require('node:assert');

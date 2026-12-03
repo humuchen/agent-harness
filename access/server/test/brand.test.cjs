@@ -9,7 +9,7 @@
  * - saveBrandConfig 写回
  * - getBrandConfig 单例缓存
  *
- * 运行：pnpm --filter @agent-harness/server run build && node --test access/server/test/brand.test.cjs
+ * 运行：pnpm --filter @agent-harness/access/server run build && node --test access/server/test/brand.test.cjs
  */
 const assert = require('assert');
 const fs = require('fs');

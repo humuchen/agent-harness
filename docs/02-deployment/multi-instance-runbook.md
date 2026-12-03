@@ -57,7 +57,7 @@ client ───► │  Load      │ ─────────────�
 
 ```bash
 # 默认后端 = memory，单进程即可
-pnpm --filter @agent-harness/server run build
+pnpm --filter @agent-harness/access/server run build
 node access/server/dist/server.js
 ```
 

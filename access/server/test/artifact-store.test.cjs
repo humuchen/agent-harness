@@ -3,7 +3,7 @@
 // 覆盖：save 落盘并写索引、list 返回正确元数据、get/readContent 字节往返、
 // remove 删除文件与索引条目、非法 id（路径遍历）被安全拒绝。
 //
-// 运行：pnpm --filter @agent-harness/server run build && node --test test/artifact-store.test.cjs
+// 运行：pnpm --filter @agent-harness/access/server run build && node --test test/artifact-store.test.cjs
 
 const test = require('node:test');
 const assert = require('node:assert');

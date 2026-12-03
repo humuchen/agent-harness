@@ -81,7 +81,7 @@ pnpm db:migrate up
 
 ```bash
 # 启动插件市场
-pnpm --filter @agent-harness/server registry
+pnpm --filter @agent-harness/access/server registry
 
 # 健康检查
 curl http://localhost:4173/health/live

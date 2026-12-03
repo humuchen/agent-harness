@@ -183,9 +183,9 @@ pnpm test
 pnpm test
 
 # 仅运行特定包的测试
-pnpm --filter @agent-harness/server test
+pnpm --filter @agent-harness/access/server test
 pnpm --filter @agent-harness/medical-ad-guard test
-pnpm --filter @agent-harness/medical-aesthetics-lead test
+pnpm --filter @agent-harness/plugins/medical-aesthetics-lead test
 ```
 
 ### 预期测试数量
@@ -193,10 +193,10 @@ pnpm --filter @agent-harness/medical-aesthetics-lead test
 | 包                                       | 测试文件     | 用例数   | 状态    |
 | ---------------------------------------- | ------------ | -------- | ------- |
 | `@agent-harness/core`                    | 20+ 文件     | ~101     | ✅ 已有 |
-| `@agent-harness/server`                  | 1 文件       | ~30      | ✅ 新增 |
+| `@agent-harness/access/server`                  | 1 文件       | ~30      | ✅ 新增 |
 | `@agent-harness/client`                  | 1 文件       | ~14      | ✅ 已有 |
 | `@agent-harness/medical-ad-guard`        | 1 文件       | ~18      | ✅ 新增 |
-| `@agent-harness/medical-aesthetics-lead` | 1 文件       | 9        | ✅ 新增 |
+| `@agent-harness/plugins/medical-aesthetics-lead` | 1 文件       | 9        | ✅ 新增 |
 | **总计**                                 | **24+ 文件** | **~172** | **✅**  |
 
 ---
@@ -241,9 +241,9 @@ pnpm --filter @agent-harness/medical-aesthetics-lead test
 
 ## 验证清单
 
-- [x] Server 测试文件创建并可通过 `pnpm --filter @agent-harness/server test`
+- [x] Server 测试文件创建并可通过 `pnpm --filter @agent-harness/access/server test`
 - [x] Medical-ad-guard 测试文件创建并可通过 `pnpm --filter @agent-harness/medical-ad-guard test`
-- [x] 插件 E2E 测试文件创建并可通过 `pnpm --filter @agent-harness/medical-aesthetics-lead test`
+- [x] 插件 E2E 测试文件创建并可通过 `pnpm --filter @agent-harness/plugins/medical-aesthetics-lead test`
 - [x] 所有 package.json 已添加 `test` 脚本
 - [x] 根 package.json 的 `pnpm test` 可运行所有测试
 - [x] 测试使用 Node.js 内置 `node:test`,零额外依赖

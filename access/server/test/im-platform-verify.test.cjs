@@ -10,7 +10,7 @@
 // 不触达真实平台网络：仅 executor 用桩、sendText 用 spy 拦截（避免真实出网），
 // 但「验签/解密/解析」全程走生产代码，是真实平台级验证的核心。
 //
-// 运行：pnpm --filter @agent-harness/server run build && node --test test/im-platform-verify.test.cjs
+// 运行：pnpm --filter @agent-harness/access/server run build && node --test test/im-platform-verify.test.cjs
 
 const test = require('node:test');
 const assert = require('node:assert');

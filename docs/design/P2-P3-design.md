@@ -11,7 +11,7 @@
 1. **分层零耦合**：框架原语留在 `core`；业务能力落 `access/server`，以「**接口 + 默认实现 + 组合工厂**」形式存在（参考 `org.ts` / `artifact-store.ts` / `data-source.ts`）。
 2. **路由与鉴权**：新增 HTTP 端点必须在 `server.ts` 的请求分发链中注册，并用 `guard(req, res, '<action>')` 保护；权限先在 `authz.ts` 的 `Action` 联合类型与 `DEFAULT_MATRIX` 中声明。
 3. **前端组件**：每个能力一个 LitElement 自定义元素（`ah-*`），通过 `authedFetch`（`./api`）消费受保护端点；在 `main.ts` 注册、在 `app.ts` 的 `Tab` 联合类型 + `TABS` 数组 + 渲染区挂载；webapp **不得** `import` server 内部类型（类型在 webapp 侧桥接，参考 `org-types.ts`）。
-4. **可测试性**：后端默认实现以「文件 / 内存 / 外部只读」为底座，暴露 `getXxx()` / `setXxx()` 工厂供单测注入；CJS 单测走 `node --test test/*.test.cjs`（需先 `pnpm --filter @agent-harness/server run build` 产 `dist/`）。
+4. **可测试性**：后端默认实现以「文件 / 内存 / 外部只读」为底座，暴露 `getXxx()` / `setXxx()` 工厂供单测注入；CJS 单测走 `node --test test/*.test.cjs`（需先 `pnpm --filter @agent-harness/access/server run build` 产 `dist/`）。
 
 ---
 

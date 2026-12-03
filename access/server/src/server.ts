@@ -1753,7 +1753,7 @@ function onListening(): void {
     if (newestSrc > builtAt.getTime()) {
       console.warn(
         `   ⚠️  检测到 src/ 源码比 dist/ 构建产物新 —— 当前运行的是旧代码！` +
-          `请先执行构建（如 pnpm --filter @agent-harness/core --filter @agent-harness/server run build）再启动。`
+          `请先执行构建（如 pnpm --filter @agent-harness/core --filter @agent-harness/access/server run build）再启动。`
       );
     }
   } catch {

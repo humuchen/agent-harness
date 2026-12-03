@@ -53,7 +53,7 @@ examples ──▶ core
   - `mcp/presets.ts` — MCP 预设目录（Context7/GitHub/…）。仅类型依赖 `placeholder`。
 
 ### 统一基座子系统（P0/P1/P2，已落地，与早期文档不同）
-> 早期 `architecture.md` 写于这些模块落地前；现 `core` 已长出「智能体 / 路由 / 租户 / 策略 / 工作流 / A2A / 插件 / 沙箱 / 配额 / 审计」基座原语，core 仍保持零业务耦合（`@agent-harness/server` 才承载 RBAC/审批/评估等纯业务逻辑）。
+> 早期 `architecture.md` 写于这些模块落地前；现 `core` 已长出「智能体 / 路由 / 租户 / 策略 / 工作流 / A2A / 插件 / 沙箱 / 配额 / 审计」基座原语，core 仍保持零业务耦合（`@agent-harness/access/server` 才承载 RBAC/审批/评估等纯业务逻辑）。
 
 - **`agents/`** — 智能体层：`types`（AgentCard/AgentTransport/IndustryDomain/AgentCapability/Health/Assembly + `makeDefaultAgentCard`）、`store`（AgentStore 接口 + Volatile/File/Sqlite/Redis，`createAgentStoreFromEnv`）、`registry`（`AgentRegistry` 倒排索引 + heartbeat + `getAgentRegistry()` 单例，首次访问 seed default agent）。
 - **`router/`** — 路由编排层：`intent`（IntentRouter：rule 关键词 / `INTENT_ROUTER=llm` 小模型分类 / auto 智能降级）、`selector`（`scoreAgent` 纯函数 ×域×能力×健康×SLA×租户亲和）、`router`（`TaskRouter.resolve`：显式 agentId > 显式 domain > classify > fallback；`TASK_ROUTER=off` 关闭）。

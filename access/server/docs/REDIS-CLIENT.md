@@ -487,7 +487,7 @@ if (client) {
 
 ```bash
 # 运行测试
-pnpm --filter @agent-harness/server test test/redis-client.test.cjs
+pnpm --filter @agent-harness/access/server test test/redis-client.test.cjs
 ```
 
 **测试覆盖**:

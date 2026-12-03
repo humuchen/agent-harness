@@ -10,7 +10,7 @@
  * - 成功调用 detail 含「问/答」两段、meta.决策 提供一行摘要兜底（2026-09-28 回归锁：
  *   此前 detail 只放 questionSpec，answers 完全未透传 —— 计划执行详情里 Jev 决策看不到调用结果）。
  *
- * 运行前需 pnpm --filter @agent-harness/server run build（依赖 dist 产物）。
+ * 运行前需 pnpm --filter @agent-harness/access/server run build（依赖 dist 产物）。
  */
 const test = require('node:test');
 const assert = require('node:assert');

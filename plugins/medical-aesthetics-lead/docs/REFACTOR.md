@@ -217,7 +217,7 @@ export const leadManifest: PluginManifest = {
 
 ```json
 {
-  "name": "@agent-harness/medical-aesthetics-lead",
+  "name": "@agent-harness/plugins/medical-aesthetics-lead",
   "version": "0.1.0",
   "main": "dist/index.js",
   "scripts": { "build": "tsc -p tsconfig.json" },

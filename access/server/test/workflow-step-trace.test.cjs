@@ -8,7 +8,7 @@
  * - trace 节点不落任何凭据字段（BYOK 红线：无 modelBaseUrl / apiKey 字样）；
  * - 节点数有界（≤ STEP_TRACE_MAX_NODES=500，mock 场景远小于）。
  *
- * 运行前需 pnpm --filter @agent-harness/server run build（mock 模式离线可跑）。
+ * 运行前需 pnpm --filter @agent-harness/access/server run build（mock 模式离线可跑）。
  */
 const test = require('node:test');
 const assert = require('node:assert');

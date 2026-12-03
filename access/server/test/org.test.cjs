@@ -3,7 +3,7 @@
 // 覆盖：normalize 容错与防环、computeMemberCount 递归计数、
 // FileOrgProvider 在「文件缺失 / 损坏 / 未配置」时回落内置 demo 树。
 //
-// 运行：pnpm --filter @agent-harness/server run build && node --test test/org.test.cjs
+// 运行：pnpm --filter @agent-harness/access/server run build && node --test test/org.test.cjs
 
 const test = require('node:test');
 const assert = require('node:assert');

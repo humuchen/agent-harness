@@ -9,7 +9,7 @@
  *   显示为「执行失败」）
  * - 归属校验 / 无计划消息 / cancelled、failed 不被覆盖
  *
- * 运行：pnpm --filter @agent-harness/server run build && node --test access/server/test/plan-exec-mirror.test.cjs
+ * 运行：pnpm --filter @agent-harness/access/server run build && node --test access/server/test/plan-exec-mirror.test.cjs
  */
 const assert = require('assert');
 const { test } = require('node:test');

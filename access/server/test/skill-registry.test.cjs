@@ -3,7 +3,7 @@
 // 覆盖：首次访问 SEED 默认技能并持久化、setEnabled 落盘生效、未知 id 返回 null、
 // getSkillRegistry / setSkillRegistry 单例注入与重置。
 //
-// 运行：pnpm --filter @agent-harness/server run build && node --test test/skill-registry.test.cjs
+// 运行：pnpm --filter @agent-harness/access/server run build && node --test test/skill-registry.test.cjs
 
 const test = require('node:test');
 const assert = require('node:assert');

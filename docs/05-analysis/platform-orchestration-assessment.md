@@ -1,6 +1,6 @@
 # agent-harness 作为「统一智能体调度基座平台」的能力评估
 
-> 评估对象：`@agent-harness/core` + `@agent-harness/server`（代码快照）
+> 评估对象：`@agent-harness/core` + `@agent-harness/access/server`（代码快照）
 > 评估视角：能否作为**统一基座平台**，用于**调度与协调跨行业专业智能体**（医美 / 金融 / 医疗 / 教育 …）
 > 评估口径：**已具备**（能力完整、默认生效）/ **部分具备**（有核心实现但有边界或缺口）/ **缺失**（无对应实现）
 > 配套：本文聚焦「多智能体调度 / 协调」这一新维度；沙箱 / 进程隔离 / 自验证 / 自修复 / 插件化等单智能体维度见 `./platform-capability-assessment.md`。

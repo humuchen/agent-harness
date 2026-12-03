@@ -7,7 +7,7 @@
  * - stop(): 停止定时器
  * - getImStatusAggregator(): 单例工厂
  *
- * 运行：pnpm --filter @agent-harness/server run build && node --test test/im-status.test.cjs
+ * 运行：pnpm --filter @agent-harness/access/server run build && node --test test/im-status.test.cjs
  */
 const test = require('node:test');
 const assert = require('node:assert');

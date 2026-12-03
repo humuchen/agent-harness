@@ -1,6 +1,6 @@
 # agent-harness 架构能力评估报告
 
-> 评估对象：`@agent-harness/core` + `@agent-harness/server`（代码快照）
+> 评估对象：`@agent-harness/core` + `@agent-harness/access/server`（代码快照）
 > 评估维度：沙箱机制 / 进程隔离 / 自验证 / 自修复 / 插件化扩展
 > 结论口径：**已具备**（能力完整、默认生效）/ **部分具备**（有核心实现但有边界或缺口）/ **缺失**（无对应实现）
 

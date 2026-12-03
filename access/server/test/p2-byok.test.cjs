@@ -1,7 +1,7 @@
 /**
  * BYOK P2 增强单元测试：密钥轮换提醒(P2.3) / 配额与用量(P2.2) / 多 Key 负载故障转移(P2.4) / OAuth PKCE(P2.1)。
  *
- * 依赖：先 `pnpm --filter @agent-harness/server build` 生成 dist。
+ * 依赖：先 `pnpm --filter @agent-harness/access/server build` 生成 dist。
  * 运行：`node --test test/p2-byok.test.cjs`（在 access/server 目录下）。
  */
 const { test, describe } = require('node:test');

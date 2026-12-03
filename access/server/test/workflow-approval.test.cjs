@@ -7,7 +7,7 @@
  * - POST /:id/approve {all:true} → 放行续跑 → wf:done + _wf_done(state=done)
  * - 404（无检查点）/ 400（缺 stepId 与 all）/ 400（终态工作流不可审批）
  *
- * 运行前需 pnpm --filter @agent-harness/server run build（mock 模式离线可跑）。
+ * 运行前需 pnpm --filter @agent-harness/access/server run build（mock 模式离线可跑）。
  */
 const test = require('node:test');
 const assert = require('node:assert');
